@@ -25,7 +25,32 @@ impl Command for ChgrpCommand {
     }
 }
 
-fn change_group(path: &Path, group: &str, recursive: bool, silent: bool) -> Result<(), Box<dyn Error>> { todo!() }
+fn change_group(path: &Path, group: &str, recursive: bool, silent: bool) -> Result<(), Box<dyn Error>> {
+    // 验证组是否存在
+    let _ = FileMetadata::parse_group(group)?;
+
+    if recursive && path.is_dir() {
+        // 递归处理目录
+        for entry in std::fs::read_dir(path)? {
+            let entry = entry?;
+            let path = entry.path();
+            if let Err(e) = change_group(&path, group, recursive, silent) {
+                if !silent {
+                    eprintln!("chgrp: {}: {}", path.display(), e);
+                }
+            }
+        }
+    }
+
+    // 修改当前文件/目录的组
+    if let Err(e) = utils::change_owner(path, None, Some(group)) {
+        if !silent {
+            return Err(e);
+        }
+    }
+
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
