@@ -124,7 +124,31 @@ fn test_chgrp_invalid_path() {
 
 // 测试递归选项的参数处理
 #[test]
-fn test_chgrp_recursive_option() { todo!() }
+fn test_chgrp_recursive_option() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let test_group = get_test_group();
+    
+    let args = ChgrpArgs {
+        files: vec![temp_dir.path().to_str().unwrap().to_string()],
+        group: test_group,
+        recursive: true,
+        silent: false,
+    };
+    
+    // 测试递归选项的执行流程
+    let result = ChgrpCommand::execute(args);
+    
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
 
 // 测试多个文件
 #[test]
