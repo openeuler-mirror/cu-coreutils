@@ -87,7 +87,16 @@ pub fn domain_name() -> Result<Option<String>, SysInfoError> {
 }
 
 /// 获取IP地址 (hostname -i)
-pub fn ip_addresses() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
+pub fn ip_addresses() -> Result<Vec<IpAddr>, SysInfoError> {
+    let mut cache = CACHE.write().map_err(|_| SysInfoError::LockPoisoned)?;
+    if let Some(ips) = &cache.ips {
+        return Ok(ips.clone());
+    }
+
+    let ips = get_system_ips()?;
+    cache.ips = Some(ips.clone());
+    Ok(ips)
+}
 
 /// 清除所有缓存
 pub fn clear_cache() { todo!() }
