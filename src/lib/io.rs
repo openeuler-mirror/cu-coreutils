@@ -30,7 +30,11 @@ impl Read for InputSource {
 }
 
 /// 读取所有数据到内存（适合小文件）—— 原有实现，保持不变
-pub fn read_all<R: Read>(mut reader: R) -> IoResult<Vec<u8>> { todo!() }
+pub fn read_all<R: Read>(mut reader: R) -> IoResult<Vec<u8>> {
+    let mut buf = Vec::new();
+    reader.read_to_end(&mut buf)?;
+    Ok(buf)
+}
 
 /// 流式处理（适合大文件）—— 原有实现，保持不变
 pub fn process_stream<R: Read, F>(mut reader: R, mut processor: F) -> IoResult<()>
