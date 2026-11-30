@@ -124,7 +124,41 @@ fn get_system_hostname() -> Result<String, SysInfoError> {
     }
 }
 
-fn get_system_ips() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
+fn get_system_ips() -> Result<Vec<IpAddr>, SysInfoError> {
+    use libc::{getifaddrs, ifaddrs, AF_INET};
+    use std::ptr;
+
+    let mut ifap: *mut ifaddrs = ptr::null_mut();
+    if unsafe { getifaddrs(&mut ifap) } != 0 {
+        return Err(SysInfoError::ApiFailed("getifaddrs"));
+    }
+
+    let mut result = Vec::new();
+    let mut ifa = ifap;
+    while !ifa.is_null() {
+        unsafe {
+            let ifa_ref = &*ifa;
+            if ifa_ref.ifa_addr.is_null() {
+                ifa = ifa_ref.ifa_next;
+                continue;
+            }
+
+            // 只获取IPv4地址且跳过回环接口
+            if (*ifa_ref.ifa_addr).sa_family as i32 == AF_INET {
+                let addr_ptr = ifa_ref.ifa_addr as *const libc::sockaddr_in;
+                let addr = (*addr_ptr).sin_addr.s_addr;
+                
+                if addr != libc::INADDR_LOOPBACK {
+                    result.push(IpAddr::from(addr.to_ne_bytes()));
+                }
+            }
+            ifa = ifa_ref.ifa_next;
+        }
+    }
+
+    unsafe { libc::freeifaddrs(ifap) };
+    Ok(result)
+}
 
 #[cfg(unix)]
 pub fn system_hostid() -> Result<u32, SysInfoError> { todo!() }
