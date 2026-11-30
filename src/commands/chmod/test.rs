@@ -153,4 +153,25 @@ fn test_chmod_multiple_files() {
 
 // 测试不同的权限模式
 #[test]
-fn test_chmod_different_modes() { todo!() }
+fn test_chmod_different_modes() {
+    let temp_file = get_test_file();
+    let test_modes = ["644", "755", "600", "777"];
+    
+    for mode in test_modes.iter() {
+        let args = ChmodArgs {
+            files: vec![temp_file.path().to_str().unwrap().to_string()],
+            numeric_mode: mode.to_string(),
+            recursive: false,
+        };
+        
+        let result = ChmodCommand::execute(args.clone());
+        
+        if result.is_ok() {
+            assert!(
+                verify_permissions(temp_file.path().to_str().unwrap(), mode),
+                "Permissions were not actually changed to {}",
+                mode
+            );
+        }
+    }
+}
