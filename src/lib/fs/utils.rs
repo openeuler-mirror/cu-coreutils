@@ -17,7 +17,13 @@ pub fn is_executable(path: &Path) -> bool {
     }
 }
 
-pub fn get_symlink_target(path: &Path) -> Option<String> { todo!() }
+pub fn get_symlink_target(path: &Path) -> Option<String> {
+    if path.is_symlink() {
+        std::fs::read_link(path).ok().map(|p| p.to_string_lossy().into_owned())
+    } else {
+        None
+    }
+}
 
 pub fn human_readable_size(size: u64) -> String { todo!() }
 
