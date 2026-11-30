@@ -54,7 +54,9 @@ pub fn get_inode(path: &Path) -> Option<u64> {
 }
 
 #[cfg(not(unix))]
-pub fn get_inode(_path: &Path) -> Option<u64> { todo!() }
+pub fn get_inode(_path: &Path) -> Option<u64> {
+    None
+}
 
 pub fn set_permissions(path: &Path, mode_str: &str) -> Result<(), Box<dyn Error>> { todo!() }
 
