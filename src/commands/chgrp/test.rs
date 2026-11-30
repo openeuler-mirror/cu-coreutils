@@ -152,4 +152,31 @@ fn test_chgrp_recursive_option() {
 
 // 测试多个文件
 #[test]
-fn test_chgrp_multiple_files() { todo!() }
+fn test_chgrp_multiple_files() {
+    let file1 = NamedTempFile::new().unwrap();
+    let file2 = NamedTempFile::new().unwrap();
+    let test_group = get_test_group();
+    
+    let args = ChgrpArgs {
+        files: vec![
+            file1.path().to_str().unwrap().to_string(),
+            file2.path().to_str().unwrap().to_string()
+        ],
+        group: test_group,
+        recursive: false,
+        silent: false,
+    };
+    
+    let result = ChgrpCommand::execute(args);
+    
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
