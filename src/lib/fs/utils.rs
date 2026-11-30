@@ -175,4 +175,42 @@ pub fn remove_dir_all(path: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 /// 交互式确认删除
-pub fn confirm_removal(path: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
+pub fn confirm_removal(path: &Path) -> Result<bool, Box<dyn Error>> {
+    // 检测LANG环境变量
+    let is_chinese = std::env::var("LANG")
+        .map(|lang| lang.contains("zh_CN"))
+        .unwrap_or(false);
+    
+    // 判断文件类型
+    let file_type = if let Ok(metadata) = path.metadata() {
+        if metadata.is_dir() {
+            if is_chinese { "目录" } else { "directory" }
+        } else if metadata.is_file() {
+            if metadata.len() == 0 {
+                if is_chinese { "普通空文件" } else { "regular empty file" }
+            } else if is_chinese {
+                "普通文件"
+            } else {
+                "regular file"
+            }
+        } else if is_chinese {
+            "文件"
+        } else {
+            "file"
+        }
+    } else if is_chinese {
+        "文件"
+    } else {
+        "file"
+    };
+    
+    // 构建提示信息
+    let prefix = if is_chinese { "rm: 是否删除" } else { "rm: remove " };
+    let suffix = if is_chinese { "？" } else { "?" };
+    
+    print!("{}{} '{}'{} [y/N] ", prefix, file_type, path.display(), suffix);
+    io::stdout().flush()?;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input)?;
+    Ok(input.trim().eq_ignore_ascii_case("y"))
+}
