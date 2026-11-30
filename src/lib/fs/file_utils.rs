@@ -249,7 +249,12 @@ pub fn break_string(s: &str, max_width: usize, tab_size: usize) -> (String, Stri
 }
 
 /// 处理多字节字符安全的子字符串截取
-pub fn safe_substring(s: &str, start: usize, max_chars: usize) -> String { todo!() }
+pub fn safe_substring(s: &str, start: usize, max_chars: usize) -> String {
+    s.chars()
+        .skip(start)
+        .take(max_chars)
+        .collect()
+}
 
 /// 检查是否可以在指定位置折断单词
 pub fn can_break_at(s: &str, pos: usize) -> bool { todo!() }
