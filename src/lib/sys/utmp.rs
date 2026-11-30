@@ -72,7 +72,21 @@ pub enum UtmpType {
 }
 
 impl From<i32> for UtmpType {
-    fn from(value: i32) -> Self { todo!() }
+    fn from(value: i32) -> Self {
+        match value {
+            0 => UtmpType::Empty,
+            1 => UtmpType::RunLevel,
+            2 => UtmpType::BootTime,
+            3 => UtmpType::NewTime,
+            4 => UtmpType::OldTime,
+            5 => UtmpType::InitProcess,
+            6 => UtmpType::LoginProcess,
+            7 => UtmpType::UserProcess,
+            8 => UtmpType::DeadProcess,
+            9 => UtmpType::Accounting,
+            _ => UtmpType::Unknown(value),
+        }
+    }
 }
 
 /// 登录会话信息
