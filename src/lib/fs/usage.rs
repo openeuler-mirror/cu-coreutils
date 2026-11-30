@@ -124,5 +124,39 @@ pub mod disk {
         count_links: bool,
         inodes: &mut HashSet<(u64, u64)>,
         mut results: Option<&mut Vec<DiskUsage>>,
-    ) -> std::io::Result<u64> { todo!() }
+    ) -> std::io::Result<u64> {
+        let metadata = path.symlink_metadata()?;
+        let mut total_bytes = metadata.blocks() * 512;
+
+        if !count_links {
+            let inode = (metadata.dev(), metadata.ino());
+            if inodes.contains(&inode) {
+                return Ok(0);
+            }
+            inodes.insert(inode);
+        }
+
+        if metadata.is_dir() {
+            for entry in fs::read_dir(path)? {
+                let entry = entry?;
+                total_bytes += _calculate(
+                    &entry.path(),
+                    initial_path,
+                    count_links,
+                    inodes,
+                    results.as_deref_mut(),
+                )?;
+            }
+        }
+
+        if let Some(ref mut r) = results {
+            r.push(DiskUsage {
+                blocks: metadata.blocks(),
+                bytes: if path == initial_path { total_bytes } else { metadata.blocks() * 512 },
+                path: path.to_path_buf(),
+            });
+        }
+
+        Ok(total_bytes)
+    }
 }
