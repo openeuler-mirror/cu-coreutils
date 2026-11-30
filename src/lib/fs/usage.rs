@@ -52,7 +52,32 @@ impl FilesystemUsage {
 }
 
 /// 获取文件系统使用情况 (原 usage.rs 功能)
-pub fn get_filesystem_usage(path: &Path) -> Result<FilesystemUsage, Box<dyn Error>> { todo!() }
+pub fn get_filesystem_usage(path: &Path) -> Result<FilesystemUsage, Box<dyn Error>> {
+    #[cfg(unix)]
+    {
+        use std::ffi::CString;
+        use libc::{statvfs, c_char};
+        
+        let path_cstr = CString::new(path.to_str().ok_or("Invalid path")?)?;
+        let mut stats: libc::statvfs = unsafe { std::mem::zeroed() };
+        
+        if unsafe { statvfs(path_cstr.as_ptr() as *const c_char, &mut stats) } != 0 {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        
+        Ok(FilesystemUsage {
+            total_blocks: stats.f_blocks,
+            free_blocks: stats.f_bfree,
+            available_blocks: stats.f_bavail,
+            block_size: stats.f_frsize,
+        })
+    }
+    
+    #[cfg(not(unix))]
+    {
+        Err("Filesystem usage is only available on Unix systems".into())
+    }
+}
 
 /// 文件/目录磁盘使用统计 (原 disk_usage.rs 功能)
 pub mod disk {
