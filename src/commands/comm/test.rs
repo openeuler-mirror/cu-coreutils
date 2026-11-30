@@ -77,7 +77,31 @@ fn test_comm_basic() -> Result<(), Box<dyn Error>> {
 
 // 测试空文件
 #[test]
-fn test_comm_empty_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_comm_empty_files() -> Result<(), Box<dyn Error>> {
+    let mut file1 = NamedTempFile::new()?;
+    writeln!(file1, "content")?;
+    
+    let file2 = NamedTempFile::new()?;
+    // 空文件
+    
+    let args = CommArgs {
+        file1: file1.path().to_string_lossy().to_string(),
+        file2: file2.path().to_string_lossy().to_string(),
+        suppress_col1: false,
+        suppress_col2: false,
+        suppress_col3: false,
+        check: false,
+    };
+    
+    // 直接通过命令行调用验证输出内容
+    let result = run_comm_command(&args)?;
+    let lines: Vec<&str> = result.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0], "content");
+    
+    Ok(())
+}
 
 // 测试完全相同文件
 #[test]
