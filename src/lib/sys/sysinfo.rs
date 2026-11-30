@@ -272,7 +272,19 @@ fn parse_uname_cstr(bytes: &[libc::c_char]) -> Result<String, SysInfoError> {
 }
 
 /// 获取处理器类型 (平台特定实现)
-fn get_processor_type() -> Result<String, SysInfoError> { todo!() }
+fn get_processor_type() -> Result<String, SysInfoError> {
+    #[cfg(target_os = "linux")] {
+        // Linux: 从 /proc/cpuinfo 获取 model name
+        std::fs::read_to_string("/proc/cpuinfo")
+            .map_err(|_| SysInfoError::ApiFailed("read /proc/cpuinfo"))
+            .and_then(|s| {
+                s.lines()
+                    .find(|l| l.starts_with("model name\t"))
+                    .map(|l| l.split(':').nth(1).unwrap_or("").trim().to_owned())
+                    .ok_or(SysInfoError::ApiFailed("parse cpuinfo"))
+            })
+    }
+}
 
 /// 检测操作系统名称 (硬编码实现)
 fn detect_os_name() -> String { todo!() }
