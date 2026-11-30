@@ -46,7 +46,9 @@ impl FilesystemUsage {
         self.total_blocks_1k() - self.free_blocks_1k()
     }
     
-    pub fn usage_percentage(&self) -> f32 { todo!() }
+    pub fn usage_percentage(&self) -> f32 {
+        (self.used_space() as f32 / self.total_space() as f32) * 100.0
+    }
 }
 
 /// 获取文件系统使用情况 (原 usage.rs 功能)
