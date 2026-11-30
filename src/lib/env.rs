@@ -14,7 +14,20 @@ pub fn prepare_env(
     base: &HashMap<String, OsString>,
     ignore: bool,
     unset: &[String],
-) -> HashMap<String, OsString> { todo!() }
+) -> HashMap<String, OsString> {
+    let mut env = if ignore {
+        HashMap::new()  // -i 模式清空环境
+    } else {
+        base.clone()   // 否则继承当前环境
+    };
+
+    // 处理 -u 参数
+    for var in unset {
+        env.remove(var);
+    }
+
+    env
+}
 
 /// 执行命令（带环境变量）
 pub fn exec_with_env(
