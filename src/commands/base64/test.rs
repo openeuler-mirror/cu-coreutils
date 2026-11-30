@@ -42,7 +42,21 @@ fn test_execute_with_io(input: &[u8], args: Base64Args) -> Vec<u8> {
 
 // 测试编码功能："hello" 的base64编码应为 "aGVsbG8="
 #[test]
-fn test_encode_basic() { todo!() }
+fn test_encode_basic() {
+    let input = b"hello";
+    let expected = "aGVsbG8=";
+    
+    let args = Base64Args {
+        decode: false,
+        ignore_garbage: false,
+        file: None,
+    };
+    
+    let output = test_execute_with_io(input, args);
+    let result = String::from_utf8(output).unwrap();
+    
+    assert_eq!(result, expected);
+}
 
 // 测试解码功能："aGVsbG8=" 解码后应为 "hello"
 #[test]
