@@ -24,7 +24,9 @@ impl CommandRegistry {
 }
 
 impl CommandRegistry {
-    pub fn new() -> Self { todo!() }
+    pub fn new() -> Self {
+        Self::default()
+    }
     
     pub fn register<C: Command + 'static>(&mut self, name: &str) { todo!() }
     
