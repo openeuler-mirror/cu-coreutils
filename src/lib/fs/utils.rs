@@ -169,7 +169,10 @@ pub fn remove_path(path: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 /// 递归删除目录（危险操作）
-pub fn remove_dir_all(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
+pub fn remove_dir_all(path: &Path) -> Result<(), Box<dyn Error>> {
+    fs::remove_dir_all(path)?;
+    Ok(())
+}
 
 /// 交互式确认删除
 pub fn confirm_removal(path: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
