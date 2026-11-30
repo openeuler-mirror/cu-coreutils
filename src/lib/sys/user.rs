@@ -13,7 +13,14 @@ pub enum UserError {
 }
 
 impl fmt::Display for UserError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ApiFailed(name) => write!(f, "System call '{}' failed", name),
+            Self::InvalidUtf8Conversion => write!(f, "Invalid UTF-8 sequence"),
+            Self::NotFound => write!(f, "User/group not found"),
+            Self::SessionError(e) => write!(f, "Session query failed: {}", e),
+        }
+    }
 }
 
 impl Error for UserError {}
