@@ -33,7 +33,25 @@ fn test_execute(args: BasenameArgs) -> String {
 
 // 测试基本 basename 功能
 #[test]
-fn test_basename_basic() { todo!() }
+fn test_basename_basic() {
+    let args = BasenameArgs {
+        name: "/usr/bin/ls".to_string(),
+        suffix: None,
+        multiple: false,
+    };
+    
+    // 调用 execute 确保没有错误
+    BasenameCommand::execute(args).unwrap();
+    
+    // 验证逻辑
+    let test_args = BasenameArgs {
+        name: "/usr/bin/ls".to_string(),
+        suffix: None,
+        multiple: false,
+    };
+    let result = test_execute(test_args);
+    assert_eq!(result, "ls\n");
+}
 
 // 测试带后缀移除的 basename
 #[test]
