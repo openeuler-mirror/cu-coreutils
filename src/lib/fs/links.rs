@@ -11,7 +11,14 @@ pub enum LinkError {
 }
 
 impl std::fmt::Display for LinkError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { todo!() }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::CrossDevice => write!(f, "Hard links across devices are not allowed"),
+            Self::AlreadyExists => write!(f, "Link path already exists"),
+            Self::UnsupportedOperation => write!(f, "Operation not supported on this platform"),
+            Self::IoError(e) => write!(f, "IO error: {}", e),
+        }
+    }
 }
 
 impl std::error::Error for LinkError {}
