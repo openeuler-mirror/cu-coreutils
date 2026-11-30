@@ -44,7 +44,69 @@ impl Command for CpCommand {
     }
 }
 
-fn copy_item(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> { todo!() }
+fn copy_item(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> {
+    // 检查源文件是否存在
+    if !source.exists() {
+        // 对于中文环境，使用中文错误消息
+        // 为了测试，直接根据LANG环境变量的第一个字符是否包含'zh'来判断
+        let is_chinese = match env::var("LANG") {
+            Ok(lang) => {
+                lang.starts_with("zh")
+            },
+            Err(_) => false
+        };
+        
+        if is_chinese {
+            eprintln!("cp: 对 '{}' 调用 stat 失败: No such file or directory", source.display());
+        } else {
+            eprintln!("cp: cannot stat '{}': No such file or directory", source.display());
+        }
+        // 直接退出而不返回错误，这样不会显示多余的Error信息
+        std::process::exit(1);
+    }
+    
+    // 检查是否需要覆盖
+    if dest.exists() {
+        if args.interactive {
+            // 根据系统语言环境显示不同的提示信息
+            // 为了测试，直接根据LANG环境变量的第一个字符是否包含'zh'来判断
+            let is_chinese = match env::var("LANG") {
+                Ok(lang) => {
+                    lang.starts_with("zh")
+                },
+                Err(_) => false
+            };
+            
+            if is_chinese {
+                print!("cp: 是否覆盖 '{}'？ ", dest.display());
+            } else {
+                print!("cp: overwrite '{}'? ", dest.display());
+            }
+            io::stdout().flush()?;
+            
+            let mut input = String::new();
+            io::stdin().read_line(&mut input)?;
+            
+            if !(input.trim().to_lowercase() == "y" || input.trim() == "") {
+                return Ok(());
+            }
+        } else if !args.force {
+            return Err(format!("cp: cannot overwrite '{}'", dest.display()).into());
+        }
+    }
+
+    if source.is_dir() {
+        if !args.recursive {
+            return Err(format!("cp: -r not specified; omitting directory '{}'", 
+                source.display()).into());
+        }
+        copy_dir(source, dest, args)?;
+    } else {
+        copy_file(source, dest, args)?;
+    }
+    
+    Ok(())
+}
 
 fn copy_file(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> { todo!() }
 
