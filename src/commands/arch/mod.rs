@@ -86,7 +86,18 @@ fn print_build_architecture() {
 }
 
 /// Print all known architectures
-fn print_known_architectures() { todo!() }
+fn print_known_architectures() {
+    let architectures = vec![
+        "alpha", "arc", "arm", "arm64", "armv4l", "armv5tel", "armv6l", "armv7l", "armv8l",
+        "cris", "i386", "i486", "i586", "i686", "ia64", "loongarch64", "m68k", "mips", "mips64",
+        "mips64el", "mipsel", "nios2", "powerpc", "powerpc64", "powerpc64le", "riscv32", "riscv64",
+        "s390", "s390x", "sh", "sh64", "sparc", "sparc64", "x86_64",
+    ];
+
+    for arch in architectures {
+        println!("{}", arch);
+    }
+}
 
 
 #[cfg(test)]
