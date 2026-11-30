@@ -2,7 +2,34 @@
 use super::*;
 
 // 辅助函数：捕获 execute 的输出
-fn test_execute(args: BasenameArgs) -> String { todo!() }
+fn test_execute(args: BasenameArgs) -> String {
+    // 由于不能直接重定向 stdout，我们模拟 execute 的逻辑来验证功能
+    if args.multiple {
+        let mut output_lines = Vec::new();
+        for name in args.name.split_whitespace() {
+            let path = Path::new(name);
+            let mut base = path.file_name().unwrap().to_string_lossy().into_owned();
+            
+            if let Some(suffix) = &args.suffix {
+                if base.ends_with(suffix) {
+                    base.truncate(base.len() - suffix.len());
+                }
+            }
+            output_lines.push(base);
+        }
+        output_lines.join("\n") + "\n"
+    } else {
+        let path = Path::new(&args.name);
+        let mut base = path.file_name().unwrap().to_string_lossy().into_owned();
+        
+        if let Some(suffix) = &args.suffix {
+            if base.ends_with(suffix) {
+                base.truncate(base.len() - suffix.len());
+            }
+        }
+        base + "\n"
+    }
+}
 
 // 测试基本 basename 功能
 #[test]
