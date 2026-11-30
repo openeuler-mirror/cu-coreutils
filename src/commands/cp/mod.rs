@@ -108,7 +108,24 @@ fn copy_item(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Er
     Ok(())
 }
 
-fn copy_file(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> { todo!() }
+fn copy_file(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> {
+    fs::copy(source, dest)?;
+    
+    if args.preserve {
+        let metadata = source.metadata()?;
+        
+        // 保留权限
+        let permissions = metadata.permissions();
+        fs::set_permissions(dest, permissions)?;
+        
+        // 保留时间戳
+        let atime = FileTime::from_last_access_time(&metadata);
+        let mtime = FileTime::from_last_modification_time(&metadata);
+        filetime::set_file_times(dest, atime, mtime)?;
+    }
+    
+    Ok(())
+}
 
 fn copy_dir(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> { todo!() }
 
