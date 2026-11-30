@@ -248,4 +248,30 @@ fn test_chown_multiple_files() {
 
 // 测试递归选项（基本验证参数处理）
 #[test]
-fn test_chown_recursive_option() { todo!() }
+fn test_chown_recursive_option() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let (test_owner, test_group) = get_test_owner_and_group();
+    
+    let args = ChownArgs {
+        recursive: true,  // 递归模式
+        reference: None,
+        silent: false,
+        verbose: false,
+        owner_group: format!("{}:{}", test_owner, test_group),
+        files: vec![temp_dir.path().to_str().unwrap().to_string()],
+    };
+    
+    let result = ChownCommand::execute(args);
+    
+    // 检查执行结果（可能因权限问题失败）
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
