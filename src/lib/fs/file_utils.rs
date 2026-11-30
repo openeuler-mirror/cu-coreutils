@@ -136,7 +136,72 @@ pub fn format_paragraph(
     first_line_indent: usize,
     second_line_indent: usize,
     buffer: &mut String,
-) -> String { todo!() }
+) -> String {
+    buffer.clear();
+    let mut current_line = String::new();
+    let mut current_width = 0;
+    let mut is_first_line = true;
+
+    for word in words {
+        if word == " " {
+            // 空格处理
+            if current_width > 0 && !current_line.ends_with(' ') {
+                current_line.push(' ');
+                current_width += 1;
+            }
+            continue;
+        }
+
+        // 确定当前行的缩进
+        let indent = if is_first_line {
+            if config.tagged_paragraph {
+                second_line_indent
+            } else if config.crown_margin {
+                first_line_indent
+            } else {
+                0
+            }
+        } else if config.crown_margin || config.tagged_paragraph {
+            second_line_indent
+        } else {
+            0
+        };
+
+        let potential_width = if current_width == 0 {
+            indent + word.len()
+        } else {
+            current_width + 1 + word.len()
+        };
+
+        if potential_width > config.max_width && current_width > 0 {
+            // 换行
+            buffer.push_str(current_line.trim_end());
+            buffer.push('\n');
+            current_line.clear();
+            current_width = 0;
+            is_first_line = false;
+        }
+
+        if current_width == 0 {
+            // 行首添加缩进
+            current_line.push_str(&" ".repeat(indent));
+            current_width = indent;
+        } else if !current_line.ends_with(' ') {
+            current_line.push(' ');
+            current_width += 1;
+        }
+
+        current_line.push_str(word);
+        current_width += word.len();
+    }
+
+    // 添加最后一行
+    if !current_line.is_empty() {
+        buffer.push_str(current_line.trim_end());
+    }
+
+    buffer.clone()
+}
 
 // 添加计算缩进的辅助函数
 pub fn calculate_indent(line: &str) -> usize { todo!() }
