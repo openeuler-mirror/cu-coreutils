@@ -27,7 +27,26 @@ fn test_process_file_basic() {
 
 // 测试带行号的功能
 #[test]
-fn test_process_file_with_number() { todo!() }
+fn test_process_file_with_number() {
+    let input = "hello\nworld";
+    let mut reader = std::io::Cursor::new(input.as_bytes());
+    let mut writer = Vec::new();
+    let args = CatArgs {
+        files: vec![],
+        number: true,
+        number_nonblank: false,
+        show_ends: false,
+        show_tabs: false,
+        show_nonprinting: false,
+        squeeze_blank: false,
+    };
+    
+    process_file(&mut reader, &mut writer, &args).unwrap();
+    
+    let output = String::from_utf8(writer).unwrap();
+    assert!(output.contains("1\thello"));
+    assert!(output.contains("2\tworld"));
+}
 
 // 测试文件存在性检查
 #[test]
