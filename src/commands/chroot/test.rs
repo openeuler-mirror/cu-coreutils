@@ -3,7 +3,13 @@ use super::*;
 use std::env;
 
 // 辅助函数：捕获 execute 的输出（由于 chroot 的特殊性，主要测试错误处理）
-fn test_execute(args: ChrootArgs) -> Result<(), String> { todo!() }
+fn test_execute(args: ChrootArgs) -> Result<(), String> {
+    // 这里我们直接调用 execute 并捕获错误
+    match ChrootCommand::execute(args) {
+        Ok(()) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
 
 // 测试不存在的目录
 #[test]
