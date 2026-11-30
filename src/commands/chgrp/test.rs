@@ -93,7 +93,19 @@ fn test_chgrp_nonexistent_group() {
 
 // 测试静默模式下的错误处理
 #[test]
-fn test_chgrp_silent_mode() { todo!() }
+fn test_chgrp_silent_mode() {
+    let temp_file = NamedTempFile::new().unwrap();
+    
+    let args = ChgrpArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        group: "nonexistent_group_12345".to_string(),
+        recursive: false,
+        silent: true,  // 静默模式，不应该返回错误
+    };
+    
+    // 静默模式下，即使组不存在也不应该返回错误
+    ChgrpCommand::execute(args).unwrap();
+}
 
 // 测试无效路径
 #[test]
