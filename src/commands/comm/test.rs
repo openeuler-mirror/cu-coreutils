@@ -46,7 +46,34 @@ fn run_comm_command(args: &CommArgs) -> Result<String, Box<dyn Error>> {
 
 // 测试基本功能 - 两个文件有共同行和独有行
 #[test]
-fn test_comm_basic() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_comm_basic() -> Result<(), Box<dyn Error>> {
+    let mut file1 = NamedTempFile::new()?;
+    writeln!(file1, "apple\nbanana\ncherry")?;
+    
+    let mut file2 = NamedTempFile::new()?;
+    writeln!(file2, "banana\ndate\nfig")?;
+    
+    let args = CommArgs {
+        file1: file1.path().to_string_lossy().to_string(),
+        file2: file2.path().to_string_lossy().to_string(),
+        suppress_col1: false,
+        suppress_col2: false,
+        suppress_col3: false,
+        check: false,
+    };
+    
+    // 直接通过命令行调用验证输出内容
+    let result = run_comm_command(&args)?;
+    let lines: Vec<&str> = result.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 5);
+    assert_eq!(lines[0], "apple");        // 只在文件1
+    assert_eq!(lines[1], "\t\tbanana");       // 只在文件2（带制表符）
+    assert_eq!(lines[2], "cherry");   // 共同行（带两个制表符）
+    assert_eq!(lines[3], "\tdate");        // 只在文件2
+    
+    Ok(())
+}
 
 // 测试空文件
 #[test]
