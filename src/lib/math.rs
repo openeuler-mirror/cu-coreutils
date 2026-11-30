@@ -10,7 +10,14 @@ pub enum FactorError {
 }
 
 impl fmt::Display for FactorError {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { todo!() }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            FactorError::InvalidNumber(s) => write!(f, "'{}' is not a valid positive integer", s),
+            FactorError::ZeroNotAllowed => write!(f, "0 is not allowed"),
+            FactorError::NegativeNumber(n) => write!(f, "{} is negative", n),
+            FactorError::Overflow => write!(f, "number too large"),
+        }
+    }
 }
 
 impl Error for FactorError {}
