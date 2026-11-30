@@ -81,7 +81,12 @@ impl Read for BufferedInput {
 }
 
 impl BufRead for BufferedInput {
-    fn fill_buf(&mut self) -> IoResult<&[u8]> { todo!() }
+    fn fill_buf(&mut self) -> IoResult<&[u8]> {
+        match self {
+            Self::File(r) => r.fill_buf(),
+            Self::Stdin(r) => r.fill_buf(),
+        }
+    }
 
     fn consume(&mut self, amt: usize) { todo!() }
 }
