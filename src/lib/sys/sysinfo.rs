@@ -189,7 +189,22 @@ pub fn is_tty_active(tty_name: &str) -> Result<bool, SysInfoError> {
 }
 
 /// 获取系统启动时间（兼容 Linux/macOS）
-pub fn system_boot_time() -> Result<i64, SysInfoError> { todo!() }
+pub fn system_boot_time() -> Result<i64, SysInfoError> {
+    #[cfg(target_os = "linux")]
+    {
+        // Linux: 通过 /proc/uptime 计算
+        let uptime = std::fs::read_to_string("/proc/uptime")
+            .map_err(|_| SysInfoError::ApiFailed("read /proc/uptime"))?;
+        let uptime_secs = uptime.split('.').next()
+            .and_then(|s| s.parse::<f64>().ok())
+            .ok_or(SysInfoError::ApiFailed("parse uptime"))?;
+        
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| SysInfoError::ApiFailed("system time"))?;
+        Ok(now.as_secs() as i64 - uptime_secs as i64)
+    }
+}
 
 /// 封装 uname 命令所需的所有系统信息
 #[derive(Debug, Clone)]
