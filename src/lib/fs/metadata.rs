@@ -74,7 +74,9 @@ impl FileMetadata {
         })
     }
 
-    pub fn parse_user(user: &str) -> Result<u32, Box<dyn std::error::Error>> { todo!() }
+    pub fn parse_user(user: &str) -> Result<u32, Box<dyn std::error::Error>> {
+        Ok(get_user_by_name(user)?.uid)
+    }
 
     pub fn parse_group(group: &str) -> Result<u32, Box<dyn std::error::Error>> { todo!() }
 }
