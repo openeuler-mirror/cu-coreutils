@@ -287,7 +287,36 @@ pub fn expand_tabs_quick(line: &str, tab_size: usize) -> String {
     expand_tabs(line, &config, &mut buffer)
 }
 
-pub fn split_preserve_spaces(line: &str) -> Vec<String> { todo!() }
+pub fn split_preserve_spaces(line: &str) -> Vec<String> {
+    let mut result = Vec::new();
+    let mut current_word = String::new();
+    let mut in_word = false;
+    let mut last_was_space = false;
+
+    for c in line.chars() {
+        if c.is_whitespace() {
+            if in_word {
+                result.push(current_word.clone());
+                current_word.clear();
+                in_word = false;
+            }
+            if !last_was_space {
+                result.push(" ".to_string());
+                last_was_space = true;
+            }
+        } else {
+            current_word.push(c);
+            in_word = true;
+            last_was_space = false;
+        }
+    }
+
+    if in_word {
+        result.push(current_word);
+    }
+
+    result
+}
 
 /// 快速格式化段落的便捷函数
 pub fn format_paragraph_quick(
