@@ -98,4 +98,6 @@ impl BufRead for BufferedInput {
 
 
 /// 快速检查文件是否存在（避免 `cat` 中手动调用 `Path::exists`）
-pub fn path_exists<P: AsRef<Path>>(path: P) -> bool { todo!() }
+pub fn path_exists<P: AsRef<Path>>(path: P) -> bool {
+    Path::new(path.as_ref()).exists()
+}
