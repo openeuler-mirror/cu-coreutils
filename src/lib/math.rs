@@ -23,7 +23,22 @@ impl fmt::Display for FactorError {
 impl Error for FactorError {}
 
 /// Factorize a number string and return the result in GNU factor format
-pub fn factorize(num: &str) -> Result<String, FactorError> { todo!() }
+pub fn factorize(num: &str) -> Result<String, FactorError> {
+    if num.is_empty() {
+        return Err(FactorError::InvalidNumber(num.to_string()));
+    }
+
+    let n = parse_number(num)?;
+    if n == 0 {
+        return Err(FactorError::ZeroNotAllowed);
+    }
+    if n < 0 {
+        return Err(FactorError::NegativeNumber(n));
+    }
+
+    let factors = prime_factors(n);
+    Ok(format!("{}: {}", n, factors_to_string(&factors)))
+}
 
 /// Parse input string into i64
 fn parse_number(s: &str) -> Result<i64, FactorError> { todo!() }
