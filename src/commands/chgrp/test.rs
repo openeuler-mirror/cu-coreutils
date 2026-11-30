@@ -39,7 +39,39 @@ fn verify_group(path: &str, expected_group: &str) -> bool {
 
 // 测试基本 chgrp 功能
 #[test]
-fn test_chgrp_actually_changes_group() { todo!() }
+fn test_chgrp_actually_changes_group() {
+    let temp_file = NamedTempFile::new().unwrap();
+    let test_group = get_test_group();
+    
+    let args = ChgrpArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        group: test_group.clone(),
+        recursive: false,
+        silent: false,
+    };
+    
+    // 执行 chgrp 命令
+    let result = ChgrpCommand::execute(args);
+    
+    // 如果执行成功，验证组是否真的被修改
+    if result.is_ok() {
+        assert!(
+            verify_group(temp_file.path().to_str().unwrap(), &test_group),
+            "Group was not actually changed to {}",
+            test_group
+        );
+    } else {
+        // 如果失败，应该是权限错误
+        let error_msg = result.unwrap_err().to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
 
 // 测试不存在的组（应该失败）
 #[test]
