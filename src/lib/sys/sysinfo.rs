@@ -47,7 +47,16 @@ lazy_static! {
 // ========== 公共接口 ==========
 
 /// 获取完整主机名 (hostname -f)
-pub fn full_hostname() -> Result<String, SysInfoError> { todo!() }
+pub fn full_hostname() -> Result<String, SysInfoError> {
+    let mut cache = CACHE.write().map_err(|_| SysInfoError::LockPoisoned)?;
+    if let Some(name) = &cache.full {
+        return Ok(name.clone());
+    }
+
+    let name = get_system_hostname()?;
+    cache.full = Some(name.clone());
+    Ok(name)
+}
 
 /// 获取短主机名 (hostname -s)
 pub fn short_hostname() -> Result<String, SysInfoError> { todo!() }
