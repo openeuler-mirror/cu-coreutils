@@ -159,7 +159,14 @@ pub fn remove_dir(path: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 /// 删除文件或空目录（基础功能）
-pub fn remove_path(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
+pub fn remove_path(path: &Path) -> Result<(), Box<dyn Error>> {
+    if path.is_dir() {
+        fs::remove_dir(path)?; // 仅删除空目录
+    } else {
+        fs::remove_file(path)?;
+    }
+    Ok(())
+}
 
 /// 递归删除目录（危险操作）
 pub fn remove_dir_all(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
