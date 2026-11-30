@@ -118,7 +118,19 @@ pub fn get_active_sessions() -> Result<Vec<LoginSession>, UtmpError> {
 }
 
 /// 获取系统启动时间 (从 utmp 或 wtmp)
-pub fn get_system_boot_time() -> Result<i64, UtmpError> { todo!() }
+pub fn get_system_boot_time() -> Result<i64, UtmpError> {
+    // 先尝试从 utmp 查找
+    if let Some(time) = find_boot_time_in_file(UTMP_FILE)? {
+        return Ok(time);
+    }
+    
+    // 如果 utmp 中没有，尝试从 wtmp 查找
+    if let Some(time) = find_boot_time_in_file(WTMP_FILE)? {
+        return Ok(time);
+    }
+    
+    Err(UtmpError::InvalidEntry)
+}
 
 /// 读取单个 utmp 条目
 pub fn read_utmp_entry(file: &mut File) -> Result<Option<LoginSession>, UtmpError> { todo!() }
