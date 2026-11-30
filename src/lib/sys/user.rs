@@ -95,7 +95,19 @@ pub fn get_group_by_gid(gid: u32) -> Result<Group, UserError> {
     }
 }
 
-pub fn get_group_by_name(name: &str) -> Result<Group, UserError> { todo!() }
+pub fn get_group_by_name(name: &str) -> Result<Group, UserError> {
+    unsafe {
+        let c_name = std::ffi::CString::new(name).map_err(|_| UserError::InvalidUtf8Conversion)?;
+        let grp = libc::getgrnam(c_name.as_ptr());
+        if grp.is_null() {
+            return Err(UserError::NotFound);
+        }
+        Ok(Group {
+            name: name.to_string(),
+            gid: (*grp).gr_gid,
+        })
+    }
+}
 
 // 保留原有函数
 pub fn get_current_groups() -> Result<Vec<Group>, UserError> { todo!() }
