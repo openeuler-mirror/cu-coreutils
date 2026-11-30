@@ -70,4 +70,17 @@ fn test_cat_file_existence() {
 
 // 测试不存在的文件（应该输出错误但继续执行）
 #[test]
-fn test_cat_nonexistent_file() { todo!() }
+fn test_cat_nonexistent_file() {
+    let args = CatArgs {
+        files: vec!["nonexistent.txt".to_string()],
+        number: false,
+        number_nonblank: false,
+        show_ends: false,
+        show_tabs: false,
+        show_nonprinting: false,
+        squeeze_blank: false,
+    };
+    
+    // 应该不会panic，会输出错误信息但继续执行
+    CatCommand::execute(args).unwrap();
+}
