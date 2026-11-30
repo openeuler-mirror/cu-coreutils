@@ -119,7 +119,37 @@ fn test_chmod_recursive_option() {
 
 // 测试多个文件
 #[test]
-fn test_chmod_multiple_files() { todo!() }
+fn test_chmod_multiple_files() {
+    let file1 = get_test_file();
+    let file2 = get_test_file();
+    let test_mode = "600";
+    
+    let args = ChmodArgs {
+        files: vec![
+            file1.path().to_str().unwrap().to_string(),
+            file2.path().to_str().unwrap().to_string()
+        ],
+        numeric_mode: test_mode.to_string(),
+        recursive: false,
+    };
+    
+    let result = ChmodCommand::execute(args);
+    
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    } else {
+        // 如果成功，验证两个文件的权限
+        assert!(verify_permissions(file1.path().to_str().unwrap(), test_mode));
+        assert!(verify_permissions(file2.path().to_str().unwrap(), test_mode));
+    }
+}
 
 // 测试不同的权限模式
 #[test]
