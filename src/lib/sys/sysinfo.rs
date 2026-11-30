@@ -329,7 +329,16 @@ lazy_static! {
 }
 
 /// 获取可用 CPU 核心数 (等效于 `nproc --all`)
-pub fn cpu_cores_all() -> Result<usize, SysInfoError> { todo!() }
+pub fn cpu_cores_all() -> Result<usize, SysInfoError> {
+    let mut cache = CPU_CORES.write().map_err(|_| SysInfoError::LockPoisoned)?;
+    if let Some(cores) = *cache {
+        return Ok(cores);
+    }
+
+    let cores = get_cpu_cores()?;
+    *cache = Some(cores);
+    Ok(cores)
+}
 
 /// 获取当前进程可用的 CPU 核心数 (等效于 `nproc`)
 pub fn cpu_cores_available() -> Result<usize, SysInfoError> { todo!() }
