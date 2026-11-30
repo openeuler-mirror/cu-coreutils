@@ -110,7 +110,34 @@ pub fn get_group_by_name(name: &str) -> Result<Group, UserError> {
 }
 
 // 保留原有函数
-pub fn get_current_groups() -> Result<Vec<Group>, UserError> { todo!() }
+pub fn get_current_groups() -> Result<Vec<Group>, UserError> {
+    unsafe {
+        let mut ngroups = libc::getgroups(0, std::ptr::null_mut());
+        if ngroups == -1 {
+            return Err(UserError::ApiFailed("getgroups (phase 1)"));
+        }
+
+        if ngroups == 0 {
+            ngroups = 128;
+        }
+
+        let mut gids = vec![0u32; ngroups as usize];
+        ngroups = libc::getgroups(ngroups, gids.as_mut_ptr());
+        if ngroups == -1 {
+            return Err(UserError::ApiFailed("getgroups (phase 2)"));
+        }
+
+        gids.truncate(ngroups as usize);
+        let mut groups: Vec<Group> = gids.into_iter()
+            .map(get_group_by_gid)
+            .collect::<Result<Vec<_>, _>>()?;
+            
+        // 按组名排序，与原生coreutils保持一致
+        groups.sort_by(|a, b| a.name.cmp(&b.name));
+            
+        Ok(groups)
+    }
+}
 
 pub fn get_primary_group(username: &str) -> Result<Group, UserError> { todo!() }
 
