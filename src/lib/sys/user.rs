@@ -1,0 +1,70 @@
+use std::error::Error;
+use std::fmt;
+use std::ffi::CStr;
+use libc;
+use crate::sys::utmp::get_active_sessions;
+
+#[derive(Debug)]
+pub enum UserError {
+    ApiFailed(&'static str),
+    InvalidUtf8Conversion,
+    NotFound,
+    SessionError(String),  // 新增错误类型
+}
+
+impl fmt::Display for UserError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+}
+
+impl Error for UserError {}
+
+#[derive(Debug, Clone)]
+pub struct User {
+    pub name: String,
+    pub uid: u32,
+    pub gid: u32,  // 添加gid字段
+}
+
+#[derive(Debug, Clone)]
+pub struct Group {
+    pub name: String,
+    pub gid: u32,
+}
+
+// 核心转换函数
+fn parse_cstr(s: *const libc::c_char) -> Result<String, UserError> { todo!() }
+
+// 用户相关操作
+pub fn get_user_by_uid(uid: u32) -> Result<User, UserError> { todo!() }
+
+pub fn get_user_by_name(name: &str) -> Result<User, UserError> { todo!() }
+
+// 组相关操作
+pub fn get_group_by_gid(gid: u32) -> Result<Group, UserError> { todo!() }
+
+pub fn get_group_by_name(name: &str) -> Result<Group, UserError> { todo!() }
+
+// 保留原有函数
+pub fn get_current_groups() -> Result<Vec<Group>, UserError> { todo!() }
+
+pub fn get_primary_group(username: &str) -> Result<Group, UserError> { todo!() }
+
+// ========== 新增内容 ==========
+// 修改 UserSession 结构体和相关函数
+#[derive(Debug, Clone)]
+pub struct UserSession {
+    pub uid: u32,
+    pub login_time: i64,    // Unix 时间戳
+    pub tty_device: String, // 例如 "tty1" 或 "pts/0"
+    pub pid: i32,          // 新增进程ID字段
+}
+
+impl User {
+    /// 获取该用户的所有活跃登录会话
+    pub fn sessions(&self) -> Result<Vec<UserSession>, UserError> { todo!() }
+}
+
+/// 获取指定UID的活跃会话列表
+pub fn get_user_sessions(uid: u32) -> Result<Vec<UserSession>, UserError> { todo!() }
+/// 检查用户是否有活跃会话
+pub fn has_active_session(uid: u32) -> Result<bool, UserError> { todo!() }
