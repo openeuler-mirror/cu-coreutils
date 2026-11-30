@@ -1,0 +1,102 @@
+use std::error::Error;
+use std::fmt;
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+use byteorder::{ByteOrder, NativeEndian};
+
+// ========== 常量定义 ==========
+
+/// 默认的 utmp 文件路径
+pub const UTMP_FILE: &str = "/var/run/utmp";
+/// 历史登录记录文件路径
+pub const WTMP_FILE: &str = "/var/log/wtmp";
+/// 当前登录记录文件路径 (某些系统)
+pub const UTMPX_FILE: &str = "/var/run/utmpx";
+/// 历史登录记录文件路径 (某些系统)
+pub const WTMPX_FILE: &str = "/var/log/wtmpx";
+
+/// utmp 记录大小 (Linux 通常为 384 字节)
+const UTMP_RECORD_SIZE: usize = 384;
+/// utmpx 记录大小 (macOS 通常为 372 字节)
+// const UTMPX_RECORD_SIZE: usize = 372;
+
+// ========== 错误类型 ==========
+
+#[derive(Debug)]
+pub enum UtmpError {
+    IoError(std::io::Error),
+    InvalidUtmpFile,
+    UnsupportedPlatform,
+    InvalidUtf8Conversion,
+    InvalidEntry,
+}
+
+impl fmt::Display for UtmpError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+}
+
+impl Error for UtmpError {}
+
+impl From<std::io::Error> for UtmpError {
+    fn from(err: std::io::Error) -> Self { todo!() }
+}
+
+// ========== 类型定义 ==========
+
+/// utmp 记录类型 (兼容 Linux/macOS)
+#[repr(u32)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UtmpType {
+    Empty = 0,          // 空记录
+    RunLevel = 1,       // 系统运行级别变化
+    BootTime = 2,       // 系统启动时间
+    NewTime = 3,        // 系统时间变化
+    OldTime = 4,        // 系统时间变化前
+    InitProcess = 5,    // 由 init 生成的进程
+    LoginProcess = 6,   // 用户登录进程
+    UserProcess = 7,    // 用户进程
+    DeadProcess = 8,    // 已终止的进程
+    Accounting = 9,     // 会计记录
+    Unknown(i32),       // 未知类型
+}
+
+impl From<i32> for UtmpType {
+    fn from(value: i32) -> Self { todo!() }
+}
+
+/// 登录会话信息
+#[derive(Debug, Clone)]
+pub struct LoginSession {
+    pub username: String,
+    pub tty_device: String,
+    pub hostname: Option<String>,
+    pub session_pid: i32,
+    pub session_type: UtmpType,
+    pub login_time: i64,
+    pub exit_status: Option<(i32, i32)>,
+}
+
+// ========== 公共接口 ==========
+
+/// 获取所有活跃会话 (UserProcess 类型)
+pub fn get_active_sessions() -> Result<Vec<LoginSession>, UtmpError> { todo!() }
+
+/// 获取系统启动时间 (从 utmp 或 wtmp)
+pub fn get_system_boot_time() -> Result<i64, UtmpError> { todo!() }
+
+/// 读取单个 utmp 条目
+pub fn read_utmp_entry(file: &mut File) -> Result<Option<LoginSession>, UtmpError> { todo!() }
+
+// ========== 内部实现 ==========
+
+/// 解析 utmp 条目 (兼容 Linux 和 macOS)
+fn parse_utmp_entry(buf: &[u8]) -> Result<LoginSession, UtmpError> { todo!() }
+
+
+
+/// 从文件中查找启动时间记录
+fn find_boot_time_in_file(path: &str) -> Result<Option<i64>, UtmpError> { todo!() }
+
+/// 解析 C 风格字符串 (以 null 结尾)
+fn parse_c_string(bytes: &[u8]) -> Result<String, UtmpError> { todo!() }
