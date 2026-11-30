@@ -193,7 +193,24 @@ fn test_chown_silent_mode() {
 
 // 测试无效路径
 #[test]
-fn test_chown_invalid_path() { todo!() }
+fn test_chown_invalid_path() {
+    let (test_owner, _) = get_test_owner_and_group();
+    
+    let args = ChownArgs {
+        recursive: false,
+        reference: None,
+        silent: false,
+        verbose: false,
+        owner_group: test_owner,
+        files: vec!["/invalid/path/that/does/not/exist".to_string()],
+    };
+    
+    // 应该失败，因为路径不存在
+    let result = ChownCommand::execute(args);
+    assert!(result.is_err());
+    let error_msg = result.unwrap_err().to_string();
+    assert!(error_msg.contains("No such file or directory"));
+}
 
 // 测试多个文件
 #[test]
