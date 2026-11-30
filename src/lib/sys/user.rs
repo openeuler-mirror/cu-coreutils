@@ -139,7 +139,10 @@ pub fn get_current_groups() -> Result<Vec<Group>, UserError> {
     }
 }
 
-pub fn get_primary_group(username: &str) -> Result<Group, UserError> { todo!() }
+pub fn get_primary_group(username: &str) -> Result<Group, UserError> {
+    let user = get_user_by_name(username)?;
+    get_group_by_gid(user.uid)
+}
 
 // ========== 新增内容 ==========
 // 修改 UserSession 结构体和相关函数
