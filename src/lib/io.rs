@@ -40,7 +40,17 @@ pub fn read_all<R: Read>(mut reader: R) -> IoResult<Vec<u8>> {
 pub fn process_stream<R: Read, F>(mut reader: R, mut processor: F) -> IoResult<()>
 where
     F: FnMut(&[u8]),
-{ todo!() }
+{
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = reader.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        processor(&buf[..n]);
+    }
+    Ok(())
+}
 
 /// 带缓冲的输入源（支持 `BufRead`），专为 `cat` 设计
 #[derive(Debug)]
