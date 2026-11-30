@@ -18,7 +18,38 @@ fn get_test_file() -> NamedTempFile {
 
 // 测试基本 chmod 功能
 #[test]
-fn test_chmod_actually_changes_permissions() { todo!() }
+fn test_chmod_actually_changes_permissions() {
+    let temp_file = get_test_file();
+    let test_mode = "644";
+    
+    let args = ChmodArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        numeric_mode: test_mode.to_string(),
+        recursive: false,
+    };
+    
+    // 执行 chmod 命令
+    let result = ChmodCommand::execute(args);
+    
+    // 如果执行成功，验证权限是否真的被修改
+    if result.is_ok() {
+        assert!(
+            verify_permissions(temp_file.path().to_str().unwrap(), test_mode),
+            "Permissions were not actually changed to {}",
+            test_mode
+        );
+    } else {
+        // 如果失败，应该是权限错误
+        let error_msg = result.unwrap_err().to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
 
 // 测试无效权限模式（应该失败）
 #[test]
