@@ -214,7 +214,37 @@ fn test_chown_invalid_path() {
 
 // 测试多个文件
 #[test]
-fn test_chown_multiple_files() { todo!() }
+fn test_chown_multiple_files() {
+    let file1 = NamedTempFile::new().unwrap();
+    let file2 = NamedTempFile::new().unwrap();
+    let (test_owner, test_group) = get_test_owner_and_group();
+    
+    let args = ChownArgs {
+        recursive: false,
+        reference: None,
+        silent: false,
+        verbose: false,
+        owner_group: format!("{}:{}", test_owner, test_group),
+        files: vec![
+            file1.path().to_str().unwrap().to_string(),
+            file2.path().to_str().unwrap().to_string()
+        ],
+    };
+    
+    let result = ChownCommand::execute(args);
+    
+    // 检查执行结果（可能因权限问题失败）
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
 
 // 测试递归选项（基本验证参数处理）
 #[test]
