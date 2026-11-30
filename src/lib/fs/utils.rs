@@ -25,7 +25,27 @@ pub fn get_symlink_target(path: &Path) -> Option<String> {
     }
 }
 
-pub fn human_readable_size(size: u64) -> String { todo!() }
+pub fn human_readable_size(size: u64) -> String {
+    let units = ["", "K", "M", "G", "T"];
+    let mut size = size as f64;
+    let mut unit_idx = 0;
+    
+    while size >= 1024.0 && unit_idx < units.len() - 1 {
+        size /= 1024.0;
+        unit_idx += 1;
+    }
+    
+    if unit_idx == 0 {
+        // 字节不显示单位
+        format!("{}", size as u64)
+    } else if size < 10.0 {
+        // 小于10K的文件显示一位小数，如3.3K
+        format!("{:.1}{}", size, units[unit_idx])
+    } else {
+        // 大于等于10K的文件显示整数，如33K
+        format!("{}{}", size as u64, units[unit_idx])
+    }
+}
 
 #[cfg(unix)]
 pub fn get_inode(path: &Path) -> Option<u64> { todo!() }
