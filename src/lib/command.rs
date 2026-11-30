@@ -28,7 +28,16 @@ impl CommandRegistry {
         Self::default()
     }
     
-    pub fn register<C: Command + 'static>(&mut self, name: &str) { todo!() }
+    pub fn register<C: Command + 'static>(&mut self, name: &str) {
+        // hashmap注册，把命令作为key存进去，后面的被装箱的闭包（匿名函数）定义了命令被调用时的行为
+        self.commands.insert(name.to_string(), Box::new(|| {
+            // 获取原始参数并跳过第一个（命令名）
+            let args: Vec<String> = std::env::args().collect();
+            // 明确从第二个参数开始解析
+            let args = C::Args::parse_from(args.iter().skip(1)); // 跳过命令名
+            C::execute(args)
+        }));
+    }
     
     pub fn execute(&self, name: &str) -> Result<(), Box<dyn Error>> { todo!() }
 }
