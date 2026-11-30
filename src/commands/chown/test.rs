@@ -153,7 +153,24 @@ fn test_chown_group_only() {
 
 // 测试无效的所有者/组格式
 #[test]
-fn test_chown_invalid_format() { todo!() }
+fn test_chown_invalid_format() {
+    let temp_file = NamedTempFile::new().unwrap();
+    
+    let args = ChownArgs {
+        recursive: false,
+        reference: None,
+        silent: false,
+        verbose: false,
+        owner_group: "invalid:format:extra".to_string(), // 无效格式
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+    };
+    
+    // 应该失败，因为格式无效
+    let result = ChownCommand::execute(args);
+    assert!(result.is_err());
+    let error_msg = result.unwrap_err().to_string();
+    assert!(error_msg.contains("Invalid owner:group specification"));
+}
 
 // 测试静默模式
 #[test]
