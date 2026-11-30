@@ -10,7 +10,14 @@ pub enum InputSource {
 
 impl InputSource {
     /// 从路径创建输入源，"-"表示标准输入
-    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> { todo!() }
+    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> {
+        let path = path.as_ref();
+        if path == Path::new("-") {
+            Ok(Self::Stdin(io::stdin()))
+        } else {
+            File::open(path).map(Self::File)
+        }
+    }
 }
 
 impl Read for InputSource {
