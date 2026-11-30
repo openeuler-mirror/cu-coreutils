@@ -47,7 +47,9 @@ impl fmt::Display for UtmpError {
 impl Error for UtmpError {}
 
 impl From<std::io::Error> for UtmpError {
-    fn from(err: std::io::Error) -> Self { todo!() }
+    fn from(err: std::io::Error) -> Self {
+        Self::IoError(err)
+    }
 }
 
 // ========== 类型定义 ==========
