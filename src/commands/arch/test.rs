@@ -45,7 +45,29 @@ fn test_execute(args: ArchArgs) -> String {
 
 // 测试默认行为（打印当前架构）
 #[test]
-fn test_arch_default() { todo!() }
+fn test_arch_default() {
+    let args = ArchArgs {
+        list: false,
+        build: false,
+    };
+    
+    // 调用 execute 确保没有错误
+    ArchCommand::execute(args).unwrap();
+    
+    // 验证逻辑
+    let test_args = ArchArgs {
+        list: false,
+        build: false,
+    };
+    let result = test_execute(test_args);
+    
+    // 根据目标架构验证输出
+    #[cfg(target_arch = "x86")]
+    assert_eq!(result, "i686\n");
+    
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(result, "x86_64\n");
+}
 
 // 测试 list 选项
 #[test]
