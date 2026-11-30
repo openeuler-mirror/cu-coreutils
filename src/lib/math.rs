@@ -51,4 +51,39 @@ fn factors_to_string(factors: &[i64]) -> String {
 }
 
 /// Compute prime factors of a number (Pollard's Rho algorithm for large numbers)
-fn prime_factors(mut n: i64) -> Vec<i64> { todo!() }
+fn prime_factors(mut n: i64) -> Vec<i64> {
+    let mut factors = Vec::new();
+    
+    if n == 1 {
+        factors.push(1);
+        return factors;
+    }
+
+    // Handle 2 separately
+    while n % 2 == 0 {
+        factors.push(2);
+        n /= 2;
+    }
+
+    // Check odd divisors up to sqrt(n)
+    let mut i = 3;
+    let max_factor = (n as f64).sqrt() as i64 + 1;
+    while i <= max_factor {
+        while n % i == 0 {
+            factors.push(i);
+            n /= i;
+            // Recalculate max_factor since n changed
+            let max_factor = (n as f64).sqrt() as i64 + 1;
+            if i > max_factor {
+                break;
+            }
+        }
+        i += 2;
+    }
+
+    if n > 1 {
+        factors.push(n);
+    }
+
+    factors
+}
