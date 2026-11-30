@@ -77,7 +77,12 @@ impl CommCommand {
 impl Command for CommCommand {
     type Args = CommArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        let mut input1 = BufferedInput::from_path_or_stdin(&args.file1)?;
+        let mut input2 = BufferedInput::from_path_or_stdin(&args.file2)?;
+
+        Self::compare_lines(&mut input1, &mut input2, &args)
+    }
 }
 
 #[cfg(test)]
