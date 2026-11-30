@@ -57,4 +57,9 @@ fn same_device(target: &Path, link_path: &Path) -> Result<bool, io::Error> {
 }
 
 /// 创建符号链接
-pub fn create_symlink(target: &Path, link_path: &Path) -> Result<(), LinkError> { todo!() }
+pub fn create_symlink(target: &Path, link_path: &Path) -> Result<(), LinkError> {
+    #[cfg(unix)] {
+        std::os::unix::fs::symlink(target, link_path)
+            .map_err(LinkError::from)
+    }
+}
