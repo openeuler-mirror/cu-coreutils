@@ -323,4 +323,11 @@ pub fn format_paragraph_quick(
     text: &str,
     max_width: usize,
     buffer: &mut String,
-) -> String { todo!() }
+) -> String {
+    let config = TextProcessingConfig {
+        max_width,
+        ..TextProcessingConfig::default()
+    };
+    let words = split_preserve_spaces(text);
+    format_paragraph(&words, &config, 0, 0, buffer)
+}
