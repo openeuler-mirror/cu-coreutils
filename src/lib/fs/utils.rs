@@ -153,7 +153,10 @@ pub fn remove_file(path: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 /// 删除空目录（GNU rmdir 的基础操作）
-pub fn remove_dir(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
+pub fn remove_dir(path: &Path) -> Result<(), Box<dyn Error>> {
+    fs::remove_dir(path)?;
+    Ok(())
+}
 
 /// 删除文件或空目录（基础功能）
 pub fn remove_path(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
