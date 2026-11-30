@@ -52,7 +52,19 @@ fn parse_cstr(s: *const libc::c_char) -> Result<String, UserError> {
 }
 
 // 用户相关操作
-pub fn get_user_by_uid(uid: u32) -> Result<User, UserError> { todo!() }
+pub fn get_user_by_uid(uid: u32) -> Result<User, UserError> {
+    unsafe {
+        let passwd = libc::getpwuid(uid);
+        if passwd.is_null() {
+            return Err(UserError::NotFound);
+        }
+        Ok(User {
+            name: parse_cstr((*passwd).pw_name)?, // 这里使用 ? 操作符处理可能的错误
+            uid,
+            gid: (*passwd).pw_gid,  // 添加gid
+        })
+    }
+}
 
 pub fn get_user_by_name(name: &str) -> Result<User, UserError> { todo!() }
 
