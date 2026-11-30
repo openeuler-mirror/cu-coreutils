@@ -235,7 +235,30 @@ impl UnameInfo {
     }
 
     /// 通过 uname() 系统调用获取基础信息
-    fn from_uname() -> Result<Self, SysInfoError> { todo!() }
+    fn from_uname() -> Result<Self, SysInfoError> {
+        #[cfg(unix)] {
+            unsafe {
+                let mut uts = std::mem::zeroed::<libc::utsname>();
+                if libc::uname(&mut uts) != 0 {
+                    return Err(SysInfoError::ApiFailed("uname"));
+                }
+
+                Ok(Self {
+                    sysname: parse_uname_cstr(&uts.sysname)?,
+                    nodename: parse_uname_cstr(&uts.nodename)?,
+                    release: parse_uname_cstr(&uts.release)?,
+                    version: parse_uname_cstr(&uts.version)?,
+                    machine: parse_uname_cstr(&uts.machine)?,
+                    processor: String::new(), // 临时空值
+                    platform: String::new(),   // 临时空值
+                    os_name: String::new(),    // 临时空值
+                })
+            }
+        }
+        #[cfg(not(unix))] {
+            Err(SysInfoError::UnsupportedPlatform)
+        }
+    }
 }
 
 /// 解析 uname() 返回的 C 字符串字段
