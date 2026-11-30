@@ -59,7 +59,17 @@ pub fn full_hostname() -> Result<String, SysInfoError> {
 }
 
 /// 获取短主机名 (hostname -s)
-pub fn short_hostname() -> Result<String, SysInfoError> { todo!() }
+pub fn short_hostname() -> Result<String, SysInfoError> {
+    let mut cache = CACHE.write().map_err(|_| SysInfoError::LockPoisoned)?;
+    if let Some(name) = &cache.short {
+        return Ok(name.clone());
+    }
+
+    let full = get_system_hostname()?;
+    let short = full.split('.').next().unwrap_or(&full).to_string();
+    cache.short = Some(short.clone());
+    Ok(short)
+}
 
 /// 获取域名部分 (hostname -d)
 pub fn domain_name() -> Result<Option<String>, SysInfoError> { todo!() }
