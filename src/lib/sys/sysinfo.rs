@@ -287,7 +287,20 @@ fn get_processor_type() -> Result<String, SysInfoError> {
 }
 
 /// 检测操作系统名称 (硬编码实现)
-fn detect_os_name() -> String { todo!() }
+fn detect_os_name() -> String {
+    #[cfg(target_os = "linux")] {
+        // 尝试读取 /etc/os-release
+        if let Ok(content) = std::fs::read_to_string("/etc/os-release") {
+            if let Some(name) = content.lines()
+                .find(|l| l.starts_with("PRETTY_NAME="))
+                .and_then(|l| l.split('=').nth(1))
+            {
+                return name.trim_matches('"').to_owned();
+            }
+        }
+        "GNU/Linux".to_owned()
+    }
+}
 
 
 /// 获取系统平均负载 (1min, 5min, 15min)
