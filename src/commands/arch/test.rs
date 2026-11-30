@@ -94,4 +94,24 @@ fn test_arch_list() {
 
 // 测试 build 选项
 #[test]
-fn test_arch_build() { todo!() }
+fn test_arch_build() {
+    let args = ArchArgs {
+        list: false,
+        build: true,
+    };
+    
+    ArchCommand::execute(args).unwrap();
+    
+    let test_args = ArchArgs {
+        list: false,
+        build: true,
+    };
+    let result = test_execute(test_args);
+    
+    // 构建架构应与当前架构相同
+    #[cfg(target_arch = "x86")]
+    assert_eq!(result, "i686\n");
+    
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(result, "x86_64\n");
+}
