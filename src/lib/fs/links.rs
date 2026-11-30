@@ -24,7 +24,12 @@ impl std::fmt::Display for LinkError {
 impl std::error::Error for LinkError {}
 
 impl From<io::Error> for LinkError {
-    fn from(e: io::Error) -> Self { todo!() }
+    fn from(e: io::Error) -> Self {
+        match e.kind() {
+            io::ErrorKind::AlreadyExists => Self::AlreadyExists,
+            _ => Self::IoError(e),
+        }
+    }
 }
 
 // 在 links.rs 中修改 create_hard_link 函数
