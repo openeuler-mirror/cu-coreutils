@@ -72,7 +72,19 @@ pub fn short_hostname() -> Result<String, SysInfoError> {
 }
 
 /// 获取域名部分 (hostname -d)
-pub fn domain_name() -> Result<Option<String>, SysInfoError> { todo!() }
+pub fn domain_name() -> Result<Option<String>, SysInfoError> {
+    let mut cache = CACHE.write().map_err(|_| SysInfoError::LockPoisoned)?;
+    
+    // 检查缓存时保持Option包装
+    if cache.domain.is_some() {
+        return Ok(cache.domain.clone());
+    }
+
+    let full = get_system_hostname()?;
+    let domain = full.split_once('.').map(|(_, d)| d.to_string());
+    cache.domain = domain.clone();
+    Ok(domain)
+}
 
 /// 获取IP地址 (hostname -i)
 pub fn ip_addresses() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
