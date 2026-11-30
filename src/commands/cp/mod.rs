@@ -127,7 +127,35 @@ fn copy_file(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Er
     Ok(())
 }
 
-fn copy_dir(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> { todo!() }
+fn copy_dir(source: &Path, dest: &Path, args: &CpArgs) -> Result<(), Box<dyn Error>> {
+    if !dest.exists() {
+        fs::create_dir(dest)?;
+    }
+
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let path = entry.path();
+        let dest_path = dest.join(entry.file_name());
+        
+        if path.is_dir() {
+            copy_dir(&path, &dest_path, args)?;
+        } else {
+            copy_file(&path, &dest_path, args)?;
+        }
+    }
+    
+    if args.preserve {
+        let metadata = source.metadata()?;
+        let permissions = metadata.permissions();
+        fs::set_permissions(dest, permissions)?;
+        
+        let atime = FileTime::from_last_access_time(&metadata);
+        let mtime = FileTime::from_last_modification_time(&metadata);
+        filetime::set_file_times(dest, atime, mtime)?;
+    }
+    
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
