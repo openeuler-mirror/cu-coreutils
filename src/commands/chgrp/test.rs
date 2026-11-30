@@ -109,7 +109,18 @@ fn test_chgrp_silent_mode() {
 
 // 测试无效路径
 #[test]
-fn test_chgrp_invalid_path() { todo!() }
+fn test_chgrp_invalid_path() {
+    let args = ChgrpArgs {
+        files: vec!["/invalid/path/that/does/not/exist".to_string()],
+        group: "nobody".to_string(),
+        recursive: false,
+        silent: false,
+    };
+    
+    // 应该失败，因为路径不存在
+    let result = ChgrpCommand::execute(args);
+    assert!(result.is_err());
+}
 
 // 测试递归选项的参数处理
 #[test]
