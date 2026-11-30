@@ -75,7 +75,21 @@ fn test_chgrp_actually_changes_group() {
 
 // 测试不存在的组（应该失败）
 #[test]
-fn test_chgrp_nonexistent_group() { todo!() }
+fn test_chgrp_nonexistent_group() {
+    let temp_file = NamedTempFile::new().unwrap();
+    
+    let args = ChgrpArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        group: "nonexistent_group_12345".to_string(),
+        recursive: false,
+        silent: false,
+    };
+    
+    // 应该失败，因为组不存在
+    let result = ChgrpCommand::execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().to_string().contains("group"));
+}
 
 // 测试静默模式下的错误处理
 #[test]
