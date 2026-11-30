@@ -111,7 +111,18 @@ pub fn clear_cache() {
 }
 
 
-fn get_system_hostname() -> Result<String, SysInfoError> { todo!() }
+fn get_system_hostname() -> Result<String, SysInfoError> {
+    let mut buf = [0u8; 256];
+    unsafe {
+        if libc::gethostname(buf.as_mut_ptr() as *mut libc::c_char, buf.len() - 1) != 0 {
+            return Err(SysInfoError::ApiFailed("gethostname"));
+        }
+        Ok(CStr::from_ptr(buf.as_ptr() as *const libc::c_char)
+            .to_str()
+            .map_err(|_| SysInfoError::InvalidUtf8Conversion)?
+            .to_owned())
+    }
+}
 
 fn get_system_ips() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
 
