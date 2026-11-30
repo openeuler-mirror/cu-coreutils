@@ -218,4 +218,11 @@ fn find_boot_time_in_file(path: &str) -> Result<Option<i64>, UtmpError> {
 }
 
 /// 解析 C 风格字符串 (以 null 结尾)
-fn parse_c_string(bytes: &[u8]) -> Result<String, UtmpError> { todo!() }
+fn parse_c_string(bytes: &[u8]) -> Result<String, UtmpError> {
+    let nul_pos = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+    let str_bytes = &bytes[..nul_pos];
+    
+    std::str::from_utf8(str_bytes)
+        .map(|s| s.trim().to_string())
+        .map_err(|_| UtmpError::InvalidUtf8Conversion)
+}
