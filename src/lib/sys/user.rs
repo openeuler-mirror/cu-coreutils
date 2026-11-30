@@ -39,7 +39,17 @@ pub struct Group {
 }
 
 // 核心转换函数
-fn parse_cstr(s: *const libc::c_char) -> Result<String, UserError> { todo!() }
+fn parse_cstr(s: *const libc::c_char) -> Result<String, UserError> {
+    if s.is_null() {
+        return Err(UserError::InvalidUtf8Conversion);
+    }
+    unsafe {
+        CStr::from_ptr(s)
+            .to_str()
+            .map(|s| s.to_owned())
+            .map_err(|_| UserError::InvalidUtf8Conversion)
+    }
+}
 
 // 用户相关操作
 pub fn get_user_by_uid(uid: u32) -> Result<User, UserError> { todo!() }
