@@ -53,7 +53,30 @@ fn test_cksum_empty_file() -> Result<(), Box<dyn Error>> {
 
 // 测试简单文本的校验和
 #[test]
-fn test_cksum_simple_text() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cksum_simple_text() -> Result<(), Box<dyn Error>> {
+    let mut temp_file = NamedTempFile::new()?;
+    temp_file.write_all(b"hello world")?;
+    
+    let args = CksumArgs {
+        files: vec![temp_file.path().to_string_lossy().to_string()],
+    };
+    
+    // 调用 execute 确保没有错误
+    CksumCommand::execute(args.clone())?;
+    
+    // 验证逻辑
+    let result = test_execute(args)?;
+    assert_eq!(result.len(), 1);
+    
+    // 验证输出格式：CRC 字节数 文件名
+    let parts: Vec<&str> = result[0].split_whitespace().collect();
+    assert_eq!(parts.len(), 3);
+    assert!(parts[0].parse::<u32>().is_ok()); // CRC 应该是数字
+    assert_eq!(parts[1], "11"); // 11 字节
+    assert!(result[0].contains(temp_file.path().to_string_lossy().as_ref()));
+    
+    Ok(())
+}
 
 // 测试多个文件
 #[test]
