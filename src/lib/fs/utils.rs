@@ -48,7 +48,10 @@ pub fn human_readable_size(size: u64) -> String {
 }
 
 #[cfg(unix)]
-pub fn get_inode(path: &Path) -> Option<u64> { todo!() }
+pub fn get_inode(path: &Path) -> Option<u64> {
+    // 现在可以正确访问 ino() 方法
+    std::fs::metadata(path).ok().map(|md| md.ino())
+}
 
 #[cfg(not(unix))]
 pub fn get_inode(_path: &Path) -> Option<u64> { todo!() }
