@@ -49,7 +49,17 @@ fn test_chroot_not_a_directory() {
 // 测试在非Unix系统上的错误
 #[test]
 #[cfg(not(unix))]
-fn test_chroot_non_unix() { todo!() }
+fn test_chroot_non_unix() {
+    let args = ChrootArgs {
+        newroot: "/tmp".to_string(),
+        command: None,
+        args: Vec::new(),
+    };
+    
+    let result = test_execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().contains("only supported on Unix systems"));
+}
 
 // 测试参数解析（基本验证）
 #[test]
