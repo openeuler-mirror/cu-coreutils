@@ -27,7 +27,24 @@ fn test_chroot_nonexistent_directory() {
 
 // 测试非目录路径
 #[test]
-fn test_chroot_not_a_directory() { todo!() }
+fn test_chroot_not_a_directory() {
+    // 创建一个临时文件用于测试
+    let temp_file = env::temp_dir().join("test_chroot_file");
+    let _ = std::fs::File::create(&temp_file); // 忽略创建结果
+    
+    let args = ChrootArgs {
+        newroot: temp_file.to_string_lossy().to_string(),
+        command: None,
+        args: Vec::new(),
+    };
+    
+    let result = test_execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().contains("is not a directory"));
+    
+    // 清理临时文件
+    let _ = std::fs::remove_file(temp_file);
+}
 
 // 测试在非Unix系统上的错误
 #[test]
