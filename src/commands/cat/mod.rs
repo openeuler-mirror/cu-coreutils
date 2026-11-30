@@ -82,7 +82,30 @@ fn process_file<R: BufRead, W: Write>(
     Ok(())
 }
 
-fn show_nonprinting(input: &str) -> String { todo!() }
+fn show_nonprinting(input: &str) -> String {
+    let mut result = String::new();
+    for c in input.chars() {
+        match c {
+            '\x00'..='\x1F' => {
+                if c == '\t' && !input.contains("^I") {
+                    result.push(c);
+                } else {
+                    result.push('^');
+                    result.push((c as u8 + 64) as char);
+                }
+            }
+            '\x7F' => result.push_str("^?"),
+            c if (c as u32) < 0x7F && c.is_ascii_graphic() => result.push(c),
+            ' ' => result.push(' '),
+            _ => {
+                let escaped = c.escape_unicode().to_string();
+                let code_point = escaped.trim_start_matches("\\u{").trim_end_matches('}');
+                result.push_str(&format!("<U+{}>", code_point));
+            }
+        }
+    }
+    result
+}
 
 
 
