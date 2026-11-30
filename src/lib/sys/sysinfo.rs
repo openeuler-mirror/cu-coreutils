@@ -1,0 +1,121 @@
+use lazy_static::lazy_static;
+use std::sync::RwLock;
+use std::error::Error;
+use std::fmt;
+use std::net::IpAddr;
+use std::ffi::CStr;
+use libc;
+
+// ========== 错误类型 ==========
+#[derive(Debug)]
+pub enum SysInfoError {
+    ApiFailed(&'static str),
+    InvalidUtf8Conversion,
+    LockPoisoned,
+}
+
+impl fmt::Display for SysInfoError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+}
+
+impl Error for SysInfoError {}
+
+// ========== 缓存结构 ==========
+struct HostnameCache {
+    full: Option<String>,
+    short: Option<String>,
+    domain: Option<String>,
+    ips: Option<Vec<IpAddr>>,
+}
+
+lazy_static! {
+    static ref CACHE: RwLock<HostnameCache> = RwLock::new(HostnameCache {
+        full: None,
+        short: None,
+        domain: None,
+        ips: None,
+    });
+}
+
+
+// ========== 公共接口 ==========
+
+/// 获取完整主机名 (hostname -f)
+pub fn full_hostname() -> Result<String, SysInfoError> { todo!() }
+
+/// 获取短主机名 (hostname -s)
+pub fn short_hostname() -> Result<String, SysInfoError> { todo!() }
+
+/// 获取域名部分 (hostname -d)
+pub fn domain_name() -> Result<Option<String>, SysInfoError> { todo!() }
+
+/// 获取IP地址 (hostname -i)
+pub fn ip_addresses() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
+
+/// 清除所有缓存
+pub fn clear_cache() { todo!() }
+
+
+fn get_system_hostname() -> Result<String, SysInfoError> { todo!() }
+
+fn get_system_ips() -> Result<Vec<IpAddr>, SysInfoError> { todo!() }
+
+#[cfg(unix)]
+pub fn system_hostid() -> Result<u32, SysInfoError> { todo!() }
+
+/// 检查终端设备是否活跃（兼容 Linux/macOS）
+pub fn is_tty_active(tty_name: &str) -> Result<bool, SysInfoError> { todo!() }
+
+/// 获取系统启动时间（兼容 Linux/macOS）
+pub fn system_boot_time() -> Result<i64, SysInfoError> { todo!() }
+
+/// 封装 uname 命令所需的所有系统信息
+#[derive(Debug, Clone)]
+pub struct UnameInfo {
+    pub sysname: String,    // -s: 内核名称 (e.g. "Linux")
+    pub nodename: String,   // -n: 主机名 (复用 full_hostname)
+    pub release: String,    // -r: 内核版本 (e.g. "5.4.0-91-generic")
+    pub version: String,    // -v: 内核构建信息/时间
+    pub machine: String,    // -m: 硬件架构 (e.g. "x86_64")
+    pub processor: String,  // -p: 处理器类型 (可能与 machine 相同)
+    pub platform: String,   // -i: 硬件平台 (e.g. "x86_64")
+    pub os_name: String,    // -o: 操作系统名称 (e.g. "GNU/Linux")
+}
+
+// ========== 新增实现 ==========
+
+impl UnameInfo {
+    /// 获取完整的 uname 信息 (等效于 `uname -a`)
+    pub fn all() -> Result<Self, SysInfoError> { todo!() }
+
+    /// 通过 uname() 系统调用获取基础信息
+    fn from_uname() -> Result<Self, SysInfoError> { todo!() }
+}
+
+/// 解析 uname() 返回的 C 字符串字段
+fn parse_uname_cstr(bytes: &[libc::c_char]) -> Result<String, SysInfoError> { todo!() }
+
+/// 获取处理器类型 (平台特定实现)
+fn get_processor_type() -> Result<String, SysInfoError> { todo!() }
+
+/// 检测操作系统名称 (硬编码实现)
+fn detect_os_name() -> String { todo!() }
+
+
+/// 获取系统平均负载 (1min, 5min, 15min)
+pub fn load_average() -> Result<(f64, f64, f64), SysInfoError> { todo!() }
+
+
+// ========== CPU 核心数相关 ==========
+lazy_static! {
+    static ref CPU_CORES: RwLock<Option<usize>> = RwLock::new(None);
+}
+
+/// 获取可用 CPU 核心数 (等效于 `nproc --all`)
+pub fn cpu_cores_all() -> Result<usize, SysInfoError> { todo!() }
+
+/// 获取当前进程可用的 CPU 核心数 (等效于 `nproc`)
+pub fn cpu_cores_available() -> Result<usize, SysInfoError> { todo!() }
+
+#[cfg(unix)]
+fn get_cpu_cores() -> Result<usize, SysInfoError> { todo!() }
