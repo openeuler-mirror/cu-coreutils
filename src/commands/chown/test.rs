@@ -11,7 +11,33 @@ fn get_test_owner_and_group() -> (String, String) {
 }
 
 // 辅助函数：验证文件的所有者和组
-fn verify_ownership(path: &str, expected_owner: Option<&str>, expected_group: Option<&str>) -> bool { todo!() }
+fn verify_ownership(path: &str, expected_owner: Option<&str>, expected_group: Option<&str>) -> bool {
+    let output = std::process::Command::new("ls")
+        .arg("-l")
+        .arg(path)
+        .output()
+        .unwrap();
+    
+    let output_str = String::from_utf8(output.stdout).unwrap();
+    let parts: Vec<&str> = output_str.split_whitespace().collect();
+    
+    if parts.len() < 4 {
+        return false;
+    }
+    
+    let mut owner_ok = true;
+    let mut group_ok = true;
+    
+    if let Some(expected_owner) = expected_owner {
+        owner_ok = parts[2] == expected_owner;
+    }
+    
+    if let Some(expected_group) = expected_group {
+        group_ok = parts[3] == expected_group;
+    }
+    
+    owner_ok && group_ok
+}
 
 // 测试基本 chown 功能 - 只修改所有者
 #[test]
