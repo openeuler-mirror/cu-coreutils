@@ -82,7 +82,18 @@ pub fn get_user_by_name(name: &str) -> Result<User, UserError> {
 }
 
 // 组相关操作
-pub fn get_group_by_gid(gid: u32) -> Result<Group, UserError> { todo!() }
+pub fn get_group_by_gid(gid: u32) -> Result<Group, UserError> {
+    unsafe {
+        let grp = libc::getgrgid(gid);
+        if grp.is_null() {
+            return Err(UserError::NotFound);
+        }
+        Ok(Group {
+            name: parse_cstr((*grp).gr_name)?,
+            gid,
+        })
+    }
+}
 
 pub fn get_group_by_name(name: &str) -> Result<Group, UserError> { todo!() }
 
