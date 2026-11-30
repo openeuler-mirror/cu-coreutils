@@ -16,7 +16,11 @@ pub struct CommandRegistry {
 }
 
 impl CommandRegistry {
-    fn default() -> Self { todo!() }
+    fn default() -> Self {
+        Self {
+            commands: std::collections::HashMap::new(),
+        }
+    }
 }
 
 impl CommandRegistry {
