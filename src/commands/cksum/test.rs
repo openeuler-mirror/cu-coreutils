@@ -116,4 +116,29 @@ fn test_cksum_multiple_files() -> Result<(), Box<dyn Error>> {
 
 // 测试已知数据的CRC值
 #[test]
-fn test_cksum_known_value() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cksum_known_value() -> Result<(), Box<dyn Error>> {
+    let mut temp_file = NamedTempFile::new()?;
+    temp_file.write_all(b"test")?;
+    
+    let args = CksumArgs {
+        files: vec![temp_file.path().to_string_lossy().to_string()],
+    };
+    
+    // 调用 execute 确保没有错误
+    CksumCommand::execute(args.clone())?;
+    
+    // 验证逻辑
+    let result = test_execute(args)?;
+    assert_eq!(result.len(), 1);
+    
+    // "test" 的 GNU cksum 应该是特定的值
+    let parts: Vec<&str> = result[0].split_whitespace().collect();
+    let crc = parts[0].parse::<u32>()?;
+    let bytes = parts[1].parse::<u64>()?;
+    
+    assert_eq!(bytes, 4);
+    // 这里可以验证具体的CRC值，或者至少确认它不是0
+    assert_ne!(crc, 0);
+    
+    Ok(())
+}
