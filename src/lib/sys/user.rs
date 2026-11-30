@@ -162,6 +162,27 @@ impl User {
 }
 
 /// 获取指定UID的活跃会话列表
-pub fn get_user_sessions(uid: u32) -> Result<Vec<UserSession>, UserError> { todo!() }
+pub fn get_user_sessions(uid: u32) -> Result<Vec<UserSession>, UserError> {
+    // 获取所有活跃会话
+    let sessions = get_active_sessions()
+        .map_err(|e| UserError::SessionError(e.to_string()))?;
+    
+    // 转换为UserSession格式并过滤
+    Ok(sessions
+        .into_iter()
+        .filter_map(|s| {
+            // 先尝试通过用户名匹配
+            match get_user_by_name(&s.username) {
+                Ok(user) if user.uid == uid => Some(UserSession {
+                    uid: user.uid,
+                    login_time: s.login_time,
+                    tty_device: s.tty_device,
+                    pid: s.session_pid,
+                }),
+                _ => None,
+            }
+        })
+        .collect())
+}
 /// 检查用户是否有活跃会话
 pub fn has_active_session(uid: u32) -> Result<bool, UserError> { todo!() }
