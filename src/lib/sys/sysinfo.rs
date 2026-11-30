@@ -223,7 +223,16 @@ pub struct UnameInfo {
 
 impl UnameInfo {
     /// 获取完整的 uname 信息 (等效于 `uname -a`)
-    pub fn all() -> Result<Self, SysInfoError> { todo!() }
+    pub fn all() -> Result<Self, SysInfoError> {
+        let mut info = Self::from_uname()?;
+        
+        // 补充需要额外系统调用的字段
+        info.processor = get_processor_type().unwrap_or(info.machine.clone());
+        info.platform = info.machine.clone(); // 默认与 machine 相同
+        info.os_name = detect_os_name();
+        
+        Ok(info)
+    }
 
     /// 通过 uname() 系统调用获取基础信息
     fn from_uname() -> Result<Self, SysInfoError> { todo!() }
