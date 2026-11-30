@@ -262,7 +262,14 @@ impl UnameInfo {
 }
 
 /// 解析 uname() 返回的 C 字符串字段
-fn parse_uname_cstr(bytes: &[libc::c_char]) -> Result<String, SysInfoError> { todo!() }
+fn parse_uname_cstr(bytes: &[libc::c_char]) -> Result<String, SysInfoError> {
+    unsafe {
+        CStr::from_ptr(bytes.as_ptr())
+            .to_str()
+            .map(|s| s.trim().to_owned())
+            .map_err(|_| SysInfoError::InvalidUtf8Conversion)
+    }
+}
 
 /// 获取处理器类型 (平台特定实现)
 fn get_processor_type() -> Result<String, SysInfoError> { todo!() }
