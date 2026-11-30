@@ -105,4 +105,30 @@ fn test_comm_empty_files() -> Result<(), Box<dyn Error>> {
 
 // 测试完全相同文件
 #[test]
-fn test_comm_identical_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_comm_identical_files() -> Result<(), Box<dyn Error>> {
+    let mut file1 = NamedTempFile::new()?;
+    writeln!(file1, "line1\nline2\nline3")?;
+    
+    let mut file2 = NamedTempFile::new()?;
+    writeln!(file2, "line1\nline2\nline3")?;
+    
+    let args = CommArgs {
+        file1: file1.path().to_string_lossy().to_string(),
+        file2: file2.path().to_string_lossy().to_string(),
+        suppress_col1: false,
+        suppress_col2: false,
+        suppress_col3: false,
+        check: false,
+    };
+    
+    // 直接通过命令行调用验证输出内容
+    let result = run_comm_command(&args)?;
+    let lines: Vec<&str> = result.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 3);
+    assert_eq!(lines[0], "line1");
+    assert_eq!(lines[1], "\t\tline2");
+    assert_eq!(lines[2], "\t\tline3");
+    
+    Ok(())
+}
