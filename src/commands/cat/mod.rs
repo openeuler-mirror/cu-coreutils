@@ -33,7 +33,54 @@ fn process_file<R: BufRead, W: Write>(
     reader: &mut R,
     writer: &mut W,
     args: &CatArgs,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let mut line_number = 1;
+    let mut last_line_blank = false;
+    
+    for line in reader.lines() {
+        let mut line = line?;
+        
+        if args.squeeze_blank {
+            let is_blank = line.trim().is_empty();
+            if is_blank && last_line_blank {
+                continue;
+            }
+            last_line_blank = is_blank;
+        }
+        
+        if args.show_tabs {
+            line = line.replace('\t', "^I");
+        }
+        
+        if args.show_ends {
+            line.push('$');
+        }
+        
+        if args.show_nonprinting {
+            line = show_nonprinting(&line);
+        }
+        
+        let prefix = if args.number_nonblank {
+            if !line.trim().is_empty() {
+                let num = format!("{:6}\t", line_number);
+                line_number += 1;
+                num
+            } else {
+                "      \t".to_string()
+            }
+        } else if args.number {
+            let num = format!("{:6}\t", line_number);
+            line_number += 1;
+            num
+        } else {
+            String::new()
+        };
+        
+        writeln!(writer, "{}{}", prefix, line)?;
+    }
+    
+    Ok(())
+}
 
 fn show_nonprinting(input: &str) -> String { todo!() }
 
