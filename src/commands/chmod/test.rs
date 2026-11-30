@@ -70,7 +70,18 @@ fn test_chmod_invalid_mode() {
 
 // 测试无效路径
 #[test]
-fn test_chmod_invalid_path() { todo!() }
+fn test_chmod_invalid_path() {
+    let args = ChmodArgs {
+        files: vec!["/invalid/path/that/does/not/exist".to_string()],
+        numeric_mode: "644".to_string(),
+        recursive: false,
+    };
+    
+    // 应该失败，因为路径不存在
+    let result = ChmodCommand::execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().to_string().contains("No such file or directory"));
+}
 
 // 测试递归选项的参数处理
 #[test]
