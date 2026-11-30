@@ -92,7 +92,29 @@ pub fn change_owner(
 
 
 /// 设置文件大小（支持绝对和相对大小）
-pub fn set_file_size(path: &Path, size_spec: &str) -> Result<(), Box<dyn Error>> { todo!() }
+pub fn set_file_size(path: &Path, size_spec: &str) -> Result<(), Box<dyn Error>> {
+    let (new_size, is_relative) = parse_size_spec(size_spec)?;
+    
+    if !path.exists() {
+        File::create(path)?; // 自动创建不存在的文件
+    }
+
+    let file = OpenOptions::new().write(true).open(path)?;
+    let current_size = file.metadata()?.len();
+
+    let final_size = if is_relative {
+        match size_spec.chars().next() {
+            Some('+') => current_size + new_size,
+            Some('-') => current_size.saturating_sub(new_size),
+            _ => new_size, // 不应该发生，因为parse_size_spec已经验证
+        }
+    } else {
+        new_size
+    };
+
+    file.set_len(final_size)?;
+    Ok(())
+}
 
 /// 解析大小规格（返回大小和是否相对）
 fn parse_size_spec(s: &str) -> Result<(u64, bool), Box<dyn Error>> { todo!() }
