@@ -12,7 +12,18 @@ pub struct CksumCommand;
 impl Command for CksumCommand {
     type Args = CksumArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        for filename in &args.files {
+            let input = InputSource::from_path_or_stdin(filename)?;
+            let (crc, bytes) = if is_small_file(&input)? {
+                calculate_gnu_cksum_memory(input)?
+            } else {
+                calculate_gnu_cksum_stream(input)?
+            };
+            println!("{} {} {}", crc, bytes, filename);
+        }
+        Ok(())
+    }
 }
 
 /// 判断是否小文件（不包括stdin）
