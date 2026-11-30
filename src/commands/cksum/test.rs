@@ -80,7 +80,39 @@ fn test_cksum_simple_text() -> Result<(), Box<dyn Error>> {
 
 // 测试多个文件
 #[test]
-fn test_cksum_multiple_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cksum_multiple_files() -> Result<(), Box<dyn Error>> {
+    let mut temp_file1 = NamedTempFile::new()?;
+    temp_file1.write_all(b"test1")?;
+    
+    let mut temp_file2 = NamedTempFile::new()?;
+    temp_file2.write_all(b"test2")?;
+    
+    let args = CksumArgs {
+        files: vec![
+            temp_file1.path().to_string_lossy().to_string(),
+            temp_file2.path().to_string_lossy().to_string(),
+        ],
+    };
+    
+    // 调用 execute 确保没有错误
+    CksumCommand::execute(args.clone())?;
+    
+    // 验证逻辑
+    let result = test_execute(args)?;
+    
+    // 应该有两个结果
+    assert_eq!(result.len(), 2);
+    
+    // 每行都应该有正确的格式
+    for line in result {
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        assert_eq!(parts.len(), 3);
+        assert!(parts[0].parse::<u32>().is_ok());
+        assert!(parts[1].parse::<u64>().is_ok());
+    }
+    
+    Ok(())
+}
 
 // 测试已知数据的CRC值
 #[test]
