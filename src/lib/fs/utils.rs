@@ -8,7 +8,14 @@ use crate::sys::user::{get_user_by_name, get_group_by_name}; // 替换 users cra
 use std::io::{self, Write};
 
 // 保留原有工具函数
-pub fn is_executable(path: &Path) -> bool { todo!() }
+pub fn is_executable(path: &Path) -> bool {
+    if let Ok(metadata) = path.metadata() {
+        let mode = metadata.permissions().mode();
+        mode & 0o111 != 0
+    } else {
+        false
+    }
+}
 
 pub fn get_symlink_target(path: &Path) -> Option<String> { todo!() }
 
