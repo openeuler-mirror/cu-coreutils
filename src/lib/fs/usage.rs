@@ -94,7 +94,29 @@ pub mod disk {
         path: &Path,
         count_links: bool,
         summarize: bool,
-    ) -> std::io::Result<Vec<DiskUsage>> { todo!() }
+    ) -> std::io::Result<Vec<DiskUsage>> {
+        let mut inodes = HashSet::new();
+        let mut results = Vec::new();
+        let path = path.canonicalize()?;
+
+        let total_bytes = _calculate(
+            &path,
+            &path,
+            count_links,
+            &mut inodes,
+            if summarize { None } else { Some(&mut results) },
+        )?;
+
+        if summarize {
+            results.push(DiskUsage {
+                blocks: total_bytes / 512,
+                bytes: total_bytes,
+                path,
+            });
+        }
+
+        Ok(results)
+    }
 
     fn _calculate(
         path: &Path,
