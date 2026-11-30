@@ -46,7 +46,16 @@ pub fn get_mounts(include_all: bool) -> Result<Vec<MountInfo>, Box<dyn Error>> {
 }
 
 /// 获取指定路径所在的挂载点信息
-pub fn get_mount_for_path(path: &Path) -> Result<MountInfo, Box<dyn Error>> { todo!() }
+pub fn get_mount_for_path(path: &Path) -> Result<MountInfo, Box<dyn Error>> {
+    let canonical_path = path.canonicalize()?;
+    let mounts = get_mounts(true)?; // 获取所有挂载点
+    
+    // 找到最长的匹配前缀（最具体的挂载点）
+    mounts.into_iter()
+        .filter(|m| canonical_path.starts_with(&m.mount_point))
+        .max_by_key(|m| m.mount_point.len())
+        .ok_or_else(|| format!("No mount point found for path: {}", path.display()).into())
+}
 
 /// 判断是否为伪文件系统（按 GNU df 的标准）
 fn is_pseudo_filesystem(mount: &MountInfo) -> bool { todo!() }
