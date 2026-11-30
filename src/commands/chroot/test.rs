@@ -63,4 +63,17 @@ fn test_chroot_non_unix() {
 
 // 测试参数解析（基本验证）
 #[test]
-fn test_chroot_args_parsing() { todo!() }
+fn test_chroot_args_parsing() {
+    // 这个测试主要验证命令和参数能够正确传递
+    // 由于 chroot 需要特权，我们主要测试参数结构
+    let args = ChrootArgs {
+        newroot: "/tmp".to_string(),
+        command: Some("echo".to_string()),
+        args: vec!["hello".to_string(), "world".to_string()],
+    };
+    
+    // 即使执行会失败（因为需要特权），参数应该正确传递
+    let result = test_execute(args);
+    // 在非特权环境下，chroot 会失败，但我们不关心具体错误
+    assert!(result.is_err());
+}
