@@ -27,7 +27,15 @@ impl Command for CksumCommand {
 }
 
 /// 判断是否小文件（不包括stdin）
-fn is_small_file(input: &InputSource) -> Result<bool, Box<dyn Error>> { todo!() }
+fn is_small_file(input: &InputSource) -> Result<bool, Box<dyn Error>> {
+    match input {
+        InputSource::File(f) => {
+            let metadata = f.metadata()?;
+            Ok(metadata.len() <= SMALL_FILE_THRESHOLD)
+        },
+        InputSource::Stdin(_) => Ok(false), // stdin总是用流式处理
+    }
+}
 
 /// 内存模式（小文件专用）
 fn calculate_gnu_cksum_memory(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> { todo!() }
