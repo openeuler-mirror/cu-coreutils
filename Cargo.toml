@@ -1,0 +1,42 @@
+[package]
+name = "cu-coreutils"
+version = "1.0.0"
+edition = "2021"
+
+
+[[bin]]
+name = "cu-coreutils"
+path = "src/main.rs"
+
+[lib]
+name = "utilslib"
+path = "src/lib/mod.rs"
+
+[dependencies]
+clap = { version = "4.0", features = ["derive"] }
+chrono = "0.4"
+libc = "0.2"
+owo-colors = "3.0"
+log = "0.4"
+env_logger = "0.9"
+tempfile = "3.3"
+filetime = "0.2"  # 用于保留时间戳
+users = "0.11"
+num-bigint = { version = "0.4", features = ["std"] }
+num-traits = "0.2"  # 提供 Zero/One 等 trait
+num-integer = "0.1"   # 提供 gcd/modpow 等数学运算
+rand = "0.8"          # Pollard's Rho 需要随机数
+lazy_static = "1.4.0"
+byteorder = "1.4"
+libsystemd = "0.7"
+rand_core = "0.6"
+nix = { version = "0.27", features = ["fs"] }
+os_str_bytes = "6.5"  # 用于处理原始字节检查
+base64 = "0.21"
+regex = "1.10"  # 正则支持
+dirs = "5.0"
+md5 = "0.7.0"
+
+[dev-dependencies]
+tempfile = "3"
+whoami = "1.4"
