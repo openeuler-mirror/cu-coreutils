@@ -88,7 +88,12 @@ impl BufRead for BufferedInput {
         }
     }
 
-    fn consume(&mut self, amt: usize) { todo!() }
+    fn consume(&mut self, amt: usize) {
+        match self {
+            Self::File(r) => r.consume(amt),
+            Self::Stdin(r) => r.consume(amt),
+        }
+    }
 }
 
 
