@@ -46,7 +46,27 @@ fn calculate_gnu_cksum_memory(input: InputSource) -> Result<(u32, u64), Box<dyn 
 }
 
 /// 流模式（大文件专用）
-fn calculate_gnu_cksum_stream(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> { todo!() }
+fn calculate_gnu_cksum_stream(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> {
+    static CRC_TABLE: [u32; 256] = make_gnu_crc_table();
+    let mut crc = 0u32;
+    let mut bytes = 0u64;
+
+    process_stream(input, |chunk| {
+        bytes += chunk.len() as u64;
+        for &byte in chunk {
+            crc = (crc << 8) ^ CRC_TABLE[((crc >> 24) as u8 ^ byte) as usize];
+        }
+    })?;
+
+    // 处理文件长度字节
+    let mut n = bytes;
+    while n > 0 {
+        crc = (crc << 8) ^ CRC_TABLE[((crc >> 24) as u8 ^ (n as u8)) as usize];
+        n >>= 8;
+    }
+
+    Ok((!crc, bytes))
+}
 
 /// 共享的CRC计算逻辑
 fn calculate_crc(data: &[u8]) -> u32 { todo!() }
