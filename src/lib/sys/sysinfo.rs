@@ -168,7 +168,25 @@ pub fn system_hostid() -> Result<u32, SysInfoError> {
 }
 
 /// 检查终端设备是否活跃（兼容 Linux/macOS）
-pub fn is_tty_active(tty_name: &str) -> Result<bool, SysInfoError> { todo!() }
+pub fn is_tty_active(tty_name: &str) -> Result<bool, SysInfoError> {
+    use std::path::Path;
+
+    let tty_path = Path::new("/dev").join(tty_name);
+    let metadata = std::fs::metadata(&tty_path).map_err(|_| SysInfoError::ApiFailed("stat"))?;
+
+    #[cfg(unix)]
+    fn is_char_device(metadata: &std::fs::Metadata) -> bool {
+        use std::os::unix::fs::FileTypeExt;
+        metadata.file_type().is_char_device()
+    }
+
+    #[cfg(not(unix))]
+    fn is_char_device(_: &std::fs::Metadata) -> bool {
+        false // 非 Unix 系统不支持 TTY 检查
+    }
+
+    Ok(is_char_device(&metadata))
+}
 
 /// 获取系统启动时间（兼容 Linux/macOS）
 pub fn system_boot_time() -> Result<i64, SysInfoError> { todo!() }
