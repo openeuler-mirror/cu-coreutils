@@ -174,7 +174,22 @@ fn test_chown_invalid_format() {
 
 // 测试静默模式
 #[test]
-fn test_chown_silent_mode() { todo!() }
+fn test_chown_silent_mode() {
+    let temp_file = NamedTempFile::new().unwrap();
+    
+    let args = ChownArgs {
+        recursive: false,
+        reference: None,
+        silent: true,  // 静默模式
+        verbose: false,
+        owner_group: "nonexistent_user:invalid_group".to_string(),
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+    };
+    
+    // 静默模式下应该不会返回错误（即使参数无效）
+    let result = ChownCommand::execute(args);
+    assert!(result.is_ok());
+}
 
 // 测试无效路径
 #[test]
