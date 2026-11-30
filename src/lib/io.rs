@@ -1,0 +1,53 @@
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, Read, Result as IoResult};
+use std::path::Path;
+
+/// 统一输入源（文件或标准输入）—— 原有实现，保持不变
+pub enum InputSource {
+    File(File),
+    Stdin(io::Stdin),
+}
+
+impl InputSource {
+    /// 从路径创建输入源，"-"表示标准输入
+    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> { todo!() }
+}
+
+impl Read for InputSource {
+    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> { todo!() }
+}
+
+/// 读取所有数据到内存（适合小文件）—— 原有实现，保持不变
+pub fn read_all<R: Read>(mut reader: R) -> IoResult<Vec<u8>> { todo!() }
+
+/// 流式处理（适合大文件）—— 原有实现，保持不变
+pub fn process_stream<R: Read, F>(mut reader: R, mut processor: F) -> IoResult<()>
+where
+    F: FnMut(&[u8]),
+{ todo!() }
+
+/// 带缓冲的输入源（支持 `BufRead`），专为 `cat` 设计
+#[derive(Debug)]
+pub enum BufferedInput {
+    File(BufReader<File>),
+    Stdin(BufReader<io::Stdin>),
+}
+
+impl BufferedInput {
+    /// 从路径创建缓冲输入源，"-" 表示标准输入
+    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> { todo!() }
+}
+
+impl Read for BufferedInput {
+    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> { todo!() }
+}
+
+impl BufRead for BufferedInput {
+    fn fill_buf(&mut self) -> IoResult<&[u8]> { todo!() }
+
+    fn consume(&mut self, amt: usize) { todo!() }
+}
+
+
+/// 快速检查文件是否存在（避免 `cat` 中手动调用 `Path::exists`）
+pub fn path_exists<P: AsRef<Path>>(path: P) -> bool { todo!() }
