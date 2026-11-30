@@ -39,5 +39,11 @@ impl CommandRegistry {
         }));
     }
     
-    pub fn execute(&self, name: &str) -> Result<(), Box<dyn Error>> { todo!() }
+    pub fn execute(&self, name: &str) -> Result<(), Box<dyn Error>> {
+        if let Some(cmd) = self.commands.get(name) {
+            cmd()   // cmd实际上就是上面注册的闭包，也就是命令对应的操作开始执行
+        } else {
+            Err(format!("Command not found: {}", name).into())
+        }
+    }
 }
