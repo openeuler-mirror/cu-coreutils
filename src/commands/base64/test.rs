@@ -60,4 +60,18 @@ fn test_encode_basic() {
 
 // 测试解码功能："aGVsbG8=" 解码后应为 "hello"
 #[test]
-fn test_decode_basic() { todo!() }
+fn test_decode_basic() {
+    let input = b"aGVsbG8=";
+    let expected = "hello";
+    
+    let args = Base64Args {
+        decode: true,
+        ignore_garbage: false,
+        file: None,
+    };
+    
+    let output = test_execute_with_io(input, args);
+    let result = String::from_utf8(output).unwrap();
+    
+    assert_eq!(result, expected);
+}
