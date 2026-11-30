@@ -80,7 +80,72 @@ fn change_ownership(
     owner: Option<&str>,
     group: Option<&str>,
     args: &ChownArgs
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let path = Path::new(path);
+    
+    // 检查路径是否存在并可访问
+    let metadata = match fs::metadata(path) {
+        Ok(m) => m,
+        Err(e) => {
+            let msg = match e.kind() {
+                std::io::ErrorKind::NotFound => 
+                    format!("'{}': No such file or directory", path.display()),
+                std::io::ErrorKind::PermissionDenied => 
+                    format!("'{}': Permission denied", path.display()),
+                _ => 
+                    format!("'{}': {}", path.display(), e),
+            };
+            return Err(msg.into());
+        }
+    };
+    
+    // 获取当前元数据（用于日志和验证）
+    let meta = match FileMetadata::from_path(path) {
+        Ok(m) => m,
+        Err(e) => return Err(format!("'{}': {}", path.display(), e).into()),
+    };
+    
+    if args.verbose {
+        println!("Changing '{}' from {}:{} to {}:{}", 
+            path.display(),
+            meta.owner,
+            meta.group,
+            owner.unwrap_or("(unchanged)"),
+            group.unwrap_or("(unchanged)"));
+    }
+    
+    // 修改所有者
+    if let Err(e) = utils::change_owner(path, owner, group) {
+        return Err(format!("'{}': {}", path.display(), e).into());
+    }
+    
+    // 递归处理目录
+    if args.recursive && metadata.is_dir() {
+        for entry in fs::read_dir(path)? {
+            let entry = entry?;
+            let entry_path = entry.path();
+            
+            // 跳过符号链接（除非是引用文件）
+            if entry_path.is_symlink() && args.reference.is_none() {
+                if args.verbose {
+                    println!("Skipping symlink: {}", entry_path.display());
+                }
+                continue;
+            }
+            
+            if let Err(e) = change_ownership(&entry_path.to_string_lossy(), owner, group, args) {
+                if !args.silent {
+                    eprintln!("chown: {}", e);
+                }
+                if !args.recursive {
+                    return Err(e);
+                }
+            }
+        }
+    }
+    
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
