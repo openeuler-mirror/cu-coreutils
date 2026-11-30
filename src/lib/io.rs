@@ -72,7 +72,12 @@ impl BufferedInput {
 }
 
 impl Read for BufferedInput {
-    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> { todo!() }
+    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> {
+        match self {
+            Self::File(r) => r.read(buf),
+            Self::Stdin(r) => r.read(buf),
+        }
+    }
 }
 
 impl BufRead for BufferedInput {
