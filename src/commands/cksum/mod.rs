@@ -69,7 +69,19 @@ fn calculate_gnu_cksum_stream(input: InputSource) -> Result<(u32, u64), Box<dyn 
 }
 
 /// 共享的CRC计算逻辑
-fn calculate_crc(data: &[u8]) -> u32 { todo!() }
+fn calculate_crc(data: &[u8]) -> u32 {
+    static CRC_TABLE: [u32; 256] = make_gnu_crc_table();
+    let mut crc = 0u32;
+    for &byte in data {
+        crc = (crc << 8) ^ CRC_TABLE[((crc >> 24) as u8 ^ byte) as usize];
+    }
+    let mut n = data.len() as u64;
+    while n > 0 {
+        crc = (crc << 8) ^ CRC_TABLE[((crc >> 24) as u8 ^ (n as u8)) as usize];
+        n >>= 8;
+    }
+    !crc
+}
 
 /// GNU 兼容的 CRC32 表生成（IEEE 802.3 多项式）
 /// GNU 兼容的 CRC32 表生成（IEEE 802.3 多项式）
