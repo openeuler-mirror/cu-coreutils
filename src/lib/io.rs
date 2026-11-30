@@ -21,7 +21,12 @@ impl InputSource {
 }
 
 impl Read for InputSource {
-    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> { todo!() }
+    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> {
+        match self {
+            Self::File(f) => f.read(buf),
+            Self::Stdin(s) => s.read(buf),
+        }
+    }
 }
 
 /// 读取所有数据到内存（适合小文件）—— 原有实现，保持不变
