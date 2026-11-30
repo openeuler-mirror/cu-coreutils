@@ -225,7 +225,28 @@ pub fn visual_width(s: &str, tab_size: usize) -> usize {
 }
 
 /// 在指定位置折断字符串
-pub fn break_string(s: &str, max_width: usize, tab_size: usize) -> (String, String) { todo!() }
+pub fn break_string(s: &str, max_width: usize, tab_size: usize) -> (String, String) {
+    let mut current_width = 0;
+    let mut break_index = 0;
+    
+    for (i, c) in s.char_indices() {
+        let char_width = if c == '\t' {
+            tab_size - (current_width % tab_size)
+        } else {
+            1
+        };
+        
+        if current_width + char_width > max_width {
+            break;
+        }
+        
+        current_width += char_width;
+        break_index = i + c.len_utf8();
+    }
+    
+    let (first, remainder) = s.split_at(break_index);
+    (first.to_string(), remainder.to_string())
+}
 
 /// 处理多字节字符安全的子字符串截取
 pub fn safe_substring(s: &str, start: usize, max_chars: usize) -> String { todo!() }
