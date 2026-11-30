@@ -156,7 +156,9 @@ pub struct UserSession {
 
 impl User {
     /// 获取该用户的所有活跃登录会话
-    pub fn sessions(&self) -> Result<Vec<UserSession>, UserError> { todo!() }
+    pub fn sessions(&self) -> Result<Vec<UserSession>, UserError> {
+        get_user_sessions(self.uid)
+    }
 }
 
 /// 获取指定UID的活跃会话列表
