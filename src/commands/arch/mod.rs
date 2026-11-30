@@ -80,7 +80,10 @@ fn print_current_architecture() {
 }
 
 /// Print the build architecture (architecture the tool was built for)
-fn print_build_architecture() { todo!() }
+fn print_build_architecture() {
+    // This is the same as current architecture in Rust since we compile for target
+    print_current_architecture();
+}
 
 /// Print all known architectures
 fn print_known_architectures() { todo!() }
