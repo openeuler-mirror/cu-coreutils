@@ -26,7 +26,16 @@ fn get_test_group() -> String {
 }
 
 // 辅助函数：验证文件的组
-fn verify_group(path: &str, expected_group: &str) -> bool { todo!() }
+fn verify_group(path: &str, expected_group: &str) -> bool {
+    let output = std::process::Command::new("ls")
+        .arg("-l")
+        .arg(path)
+        .output()
+        .unwrap();
+    
+    let output_str = String::from_utf8(output.stdout).unwrap();
+    output_str.contains(expected_group)
+}
 
 // 测试基本 chgrp 功能
 #[test]
