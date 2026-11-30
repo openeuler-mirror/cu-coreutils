@@ -85,7 +85,37 @@ fn test_chmod_invalid_path() {
 
 // 测试递归选项的参数处理
 #[test]
-fn test_chmod_recursive_option() { todo!() }
+fn test_chmod_recursive_option() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let test_mode = "755";
+    
+    // 在临时目录中创建一个子文件
+    let sub_file = NamedTempFile::new_in(temp_dir.path()).unwrap();
+    
+    let args = ChmodArgs {
+        files: vec![temp_dir.path().to_str().unwrap().to_string()],
+        numeric_mode: test_mode.to_string(),
+        recursive: true,
+    };
+    
+    // 测试递归选项的执行流程
+    let result = ChmodCommand::execute(args);
+    
+    if let Err(e) = result {
+        let error_msg = e.to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    } else {
+        // 如果成功，验证目录和子文件的权限
+        assert!(verify_permissions(temp_dir.path().to_str().unwrap(), test_mode));
+        assert!(verify_permissions(sub_file.path().to_str().unwrap(), test_mode));
+    }
+}
 
 // 测试多个文件
 #[test]
