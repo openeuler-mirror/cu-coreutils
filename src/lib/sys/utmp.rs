@@ -133,7 +133,15 @@ pub fn get_system_boot_time() -> Result<i64, UtmpError> {
 }
 
 /// 读取单个 utmp 条目
-pub fn read_utmp_entry(file: &mut File) -> Result<Option<LoginSession>, UtmpError> { todo!() }
+pub fn read_utmp_entry(file: &mut File) -> Result<Option<LoginSession>, UtmpError> {
+    let mut buf = [0u8; UTMP_RECORD_SIZE];
+    
+    match file.read_exact(&mut buf) {
+        Ok(_) => parse_utmp_entry(&buf).map(Some),
+        Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => Ok(None),
+        Err(e) => Err(UtmpError::IoError(e)),
+    }
+}
 
 // ========== 内部实现 ==========
 
