@@ -58,5 +58,23 @@ pub fn get_mount_for_path(path: &Path) -> Result<MountInfo, Box<dyn Error>> {
 }
 
 /// 判断是否为伪文件系统（按 GNU df 的标准）
-fn is_pseudo_filesystem(mount: &MountInfo) -> bool { todo!() }
+fn is_pseudo_filesystem(mount: &MountInfo) -> bool {
+    let pseudo_types = [
+        "proc", "sysfs", "devtmpfs", "devpts", 
+        "securityfs", "cgroup", "cgroup2", "pstore", "efivarfs",
+        "autofs", "debugfs", "tracefs", "configfs", "hugetlbfs",
+        "mqueue", "fusectl", "ramfs", "overlay", "binfmt_misc",
+        "rpc_pipefs", "nfsd", "nsfs", "selinuxfs", "fuse.gvfsd-fuse",
+    ];
+    
+    pseudo_types.contains(&mount.fs_type.as_str()) ||
+    mount.device == "none" ||
+    mount.device.starts_with("sunrpc") ||
+    mount.mount_point.starts_with("/proc/") ||
+    mount.mount_point.starts_with("/sys/") ||
+    mount.mount_point.starts_with("/dev/") ||
+    //mount.mount_point.starts_with("/run/") ||
+    // 特殊处理：/snap/* 通常是 loop 设备
+    (mount.device.starts_with("/dev/loop") && !mount.mount_point.starts_with("/media/"))
+}
 
