@@ -12,7 +12,9 @@ fn verify_permissions(path: &str, expected_mode: &str) -> bool {
 }
 
 // 辅助函数：获取当前用户有权限修改的测试文件
-fn get_test_file() -> NamedTempFile { todo!() }
+fn get_test_file() -> NamedTempFile {
+    NamedTempFile::new().unwrap()
+}
 
 // 测试基本 chmod 功能
 #[test]
