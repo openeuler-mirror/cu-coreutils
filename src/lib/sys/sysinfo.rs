@@ -355,4 +355,21 @@ pub fn cpu_cores_available() -> Result<usize, SysInfoError> {
 }
 
 #[cfg(unix)]
-fn get_cpu_cores() -> Result<usize, SysInfoError> { todo!() }
+fn get_cpu_cores() -> Result<usize, SysInfoError> {
+    // 方法1: 优先使用系统调用
+    let sysconf_num = unsafe { libc::sysconf(libc::_SC_NPROCESSORS_CONF) };
+    if sysconf_num > 0 {
+        return Ok(sysconf_num as usize);
+    }
+
+    // 方法2: 回退到解析 /proc/cpuinfo
+    #[cfg(target_os = "linux")] {
+        let content = std::fs::read_to_string("/proc/cpuinfo")
+            .map_err(|_| SysInfoError::ApiFailed("read /proc/cpuinfo"))?;
+        Ok(content.matches("processor\t:").count())
+    }
+
+    #[cfg(not(target_os = "linux"))] {
+        Err(SysInfoError::UnsupportedPlatform)
+    }
+}
