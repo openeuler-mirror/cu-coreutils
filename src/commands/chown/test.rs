@@ -3,7 +3,12 @@ use super::*;
 use tempfile::NamedTempFile;
 
 // 辅助函数：获取当前用户有权限修改的测试用户和组
-fn get_test_owner_and_group() -> (String, String) { todo!() }
+fn get_test_owner_and_group() -> (String, String) {
+    // 使用当前用户和组
+    let current_user = whoami::username();
+    let current_group = current_user.clone();
+    (current_user, current_group)
+}
 
 // 辅助函数：验证文件的所有者和组
 fn verify_ownership(path: &str, expected_owner: Option<&str>, expected_group: Option<&str>) -> bool { todo!() }
