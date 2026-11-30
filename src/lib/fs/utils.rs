@@ -58,7 +58,12 @@ pub fn get_inode(_path: &Path) -> Option<u64> {
     None
 }
 
-pub fn set_permissions(path: &Path, mode_str: &str) -> Result<(), Box<dyn Error>> { todo!() }
+pub fn set_permissions(path: &Path, mode_str: &str) -> Result<(), Box<dyn Error>> {
+    let mode = u32::from_str_radix(mode_str, 8)?;
+    let permissions = fs::Permissions::from_mode(mode);
+    fs::set_permissions(path, permissions)?;
+    Ok(())
+}
 
 #[cfg(unix)]
 pub fn change_owner(
