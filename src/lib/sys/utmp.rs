@@ -104,7 +104,18 @@ pub struct LoginSession {
 // ========== 公共接口 ==========
 
 /// 获取所有活跃会话 (UserProcess 类型)
-pub fn get_active_sessions() -> Result<Vec<LoginSession>, UtmpError> { todo!() }
+pub fn get_active_sessions() -> Result<Vec<LoginSession>, UtmpError> {
+    let mut sessions = Vec::new();
+    let mut file = File::open(UTMP_FILE)?;
+    
+    while let Some(entry) = read_utmp_entry(&mut file)? {
+        if entry.session_type == UtmpType::UserProcess {
+            sessions.push(entry);
+        }
+    }
+    
+    Ok(sessions)
+}
 
 /// 获取系统启动时间 (从 utmp 或 wtmp)
 pub fn get_system_boot_time() -> Result<i64, UtmpError> { todo!() }
