@@ -10,7 +10,23 @@ pub struct CatCommand;
 impl Command for CatCommand {
     type Args = CatArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        let stdout = io::stdout();
+        let mut handle = stdout.lock();
+        
+        for filename in &args.files {
+            // 使用 BufferedInput 替代手动创建 Box<dyn BufRead>
+            if filename != "-" && !path_exists(filename) {
+                eprintln!("cat: {}: No such file or directory", filename);
+                continue;
+            }
+
+            let mut reader = BufferedInput::from_path_or_stdin(filename)?;
+            process_file(&mut reader, &mut handle, &args)?;
+        }
+        
+        Ok(())
+    }
 }
 
 fn process_file<R: BufRead, W: Write>(
