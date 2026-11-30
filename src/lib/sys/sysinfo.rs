@@ -15,7 +15,13 @@ pub enum SysInfoError {
 }
 
 impl fmt::Display for SysInfoError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ApiFailed(name) => write!(f, "System call '{}' failed", name),
+            Self::InvalidUtf8Conversion => write!(f, "Invalid UTF-8 sequence"),
+            Self::LockPoisoned => write!(f, "Cache lock poisoned"),
+        }
+    }
 }
 
 impl Error for SysInfoError {}
