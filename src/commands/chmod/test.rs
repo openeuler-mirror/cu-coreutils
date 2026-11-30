@@ -4,7 +4,12 @@ use tempfile::NamedTempFile;
 use std::os::unix::fs::PermissionsExt;
 
 // 辅助函数：验证文件的权限
-fn verify_permissions(path: &str, expected_mode: &str) -> bool { todo!() }
+fn verify_permissions(path: &str, expected_mode: &str) -> bool {
+    let metadata = std::fs::metadata(path).unwrap();
+    let permissions = metadata.permissions();
+    let actual_mode = format!("{:o}", permissions.mode() & 0o777);
+    actual_mode == expected_mode
+}
 
 // 辅助函数：获取当前用户有权限修改的测试文件
 fn get_test_file() -> NamedTempFile { todo!() }
