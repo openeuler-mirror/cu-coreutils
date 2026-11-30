@@ -117,7 +117,34 @@ pub fn set_file_size(path: &Path, size_spec: &str) -> Result<(), Box<dyn Error>>
 }
 
 /// 解析大小规格（返回大小和是否相对）
-fn parse_size_spec(s: &str) -> Result<(u64, bool), Box<dyn Error>> { todo!() }
+fn parse_size_spec(s: &str) -> Result<(u64, bool), Box<dyn Error>> {
+    let s = s.trim();
+    if s.is_empty() {
+        return Err("empty size specification".into());
+    }
+
+    let (sign, num_str) = match s.chars().next() {
+        Some('+') | Some('-') => (Some(s.chars().next().unwrap()), &s[1..]),
+        _ => (None, s),
+    };
+
+    let (num_str, suffix) = num_str.split_at(
+        num_str.find(|c: char| c.is_alphabetic()).unwrap_or(num_str.len())
+    );
+
+    let num = num_str.parse::<u64>()?;
+    let multiplier = match suffix {
+        "" | "B" => 1,
+        "K" => 1024,
+        "M" => 1024 * 1024,
+        "G" => 1024 * 1024 * 1024,
+        "T" => 1024 * 1024 * 1024 * 1024,
+        _ => return Err(format!("invalid size suffix '{}'", suffix).into()),
+    };
+
+    let size = num * multiplier;
+    Ok((size, sign.is_some()))
+}
 
 /// 删除文件（兼容 GNU unlink 的行为）
 pub fn remove_file(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
