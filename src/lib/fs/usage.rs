@@ -38,7 +38,9 @@ impl FilesystemUsage {
         self.free_blocks * (self.block_size / 1024)
     }
     
-    pub fn available_blocks_1k(&self) -> u64 { todo!() }
+    pub fn available_blocks_1k(&self) -> u64 {
+        self.available_blocks * (self.block_size / 1024)
+    }
     
     pub fn used_space_1k(&self) -> u64 { todo!() }
     
