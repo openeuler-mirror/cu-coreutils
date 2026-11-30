@@ -341,7 +341,18 @@ pub fn cpu_cores_all() -> Result<usize, SysInfoError> {
 }
 
 /// 获取当前进程可用的 CPU 核心数 (等效于 `nproc`)
-pub fn cpu_cores_available() -> Result<usize, SysInfoError> { todo!() }
+pub fn cpu_cores_available() -> Result<usize, SysInfoError> {
+    #[cfg(unix)] {
+        let num = unsafe { libc::sysconf(libc::_SC_NPROCESSORS_ONLN) };
+        if num <= 0 {
+            return Err(SysInfoError::ApiFailed("sysconf(_SC_NPROCESSORS_ONLN)"));
+        }
+        Ok(num as usize)
+    }
+    #[cfg(not(unix))] {
+        cpu_cores_all() // 非 Unix 系统回退到总核心数
+    }
+}
 
 #[cfg(unix)]
 fn get_cpu_cores() -> Result<usize, SysInfoError> { todo!() }
