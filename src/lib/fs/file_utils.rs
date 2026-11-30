@@ -45,7 +45,17 @@ pub fn process_text<R, W>(
 where
     R: BufRead,
     W: Write,
-{ todo!() }
+{
+    let mut line = String::new();
+    
+    while input.read_line(&mut line)? > 0 {
+        let processed = processor(&line, config, &mut String::new());
+        write!(output, "{}", processed)?;
+        line.clear();
+    }
+    
+    Ok(())
+}
 
 /// 基础的行折叠功能（用于 fold 命令）
 pub fn fold_line(line: &str, config: &TextProcessingConfig, _buffer: &mut String) -> String { todo!() }
