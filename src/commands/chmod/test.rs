@@ -53,7 +53,20 @@ fn test_chmod_actually_changes_permissions() {
 
 // 测试无效权限模式（应该失败）
 #[test]
-fn test_chmod_invalid_mode() { todo!() }
+fn test_chmod_invalid_mode() {
+    let temp_file = get_test_file();
+    
+    let args = ChmodArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        numeric_mode: "invalid".to_string(), // 非八进制数字
+        recursive: false,
+    };
+    
+    // 应该失败，因为权限模式无效
+    let result = ChmodCommand::execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().to_string().contains("Invalid mode"));
+}
 
 // 测试无效路径
 #[test]
