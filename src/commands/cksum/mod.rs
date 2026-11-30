@@ -38,7 +38,12 @@ fn is_small_file(input: &InputSource) -> Result<bool, Box<dyn Error>> {
 }
 
 /// 内存模式（小文件专用）
-fn calculate_gnu_cksum_memory(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> { todo!() }
+fn calculate_gnu_cksum_memory(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> {
+    let data = read_all(input)?;
+    let bytes = data.len() as u64;
+    let crc = calculate_crc(&data);
+    Ok((crc, bytes))
+}
 
 /// 流模式（大文件专用）
 fn calculate_gnu_cksum_stream(input: InputSource) -> Result<(u32, u64), Box<dyn Error>> { todo!() }
