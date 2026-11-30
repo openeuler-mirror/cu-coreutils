@@ -146,7 +146,54 @@ pub fn read_utmp_entry(file: &mut File) -> Result<Option<LoginSession>, UtmpErro
 // ========== 内部实现 ==========
 
 /// 解析 utmp 条目 (兼容 Linux 和 macOS)
-fn parse_utmp_entry(buf: &[u8]) -> Result<LoginSession, UtmpError> { todo!() }
+fn parse_utmp_entry(buf: &[u8]) -> Result<LoginSession, UtmpError> {
+    // 调整时间戳的字节偏移量
+    let record_type = NativeEndian::read_i32(&buf[0..4]);
+    let pid = NativeEndian::read_i32(&buf[4..8]);
+    let line_start = 8;
+    let line_end = line_start + 32; // 设备名通常最多32字节
+    let line = parse_c_string(&buf[line_start..line_end])?;
+    
+    let id_start = line_end;
+    let id_end = id_start + 4; // 某些系统有id字段
+    
+    let user_start = id_end;
+    let user_end = user_start + 32; // 用户名通常最多32字节
+    let user = parse_c_string(&buf[user_start..user_end])?;
+    
+    let host_start = user_end;
+    let host_end = host_start + 256; // 主机名可能较长
+    let host = parse_c_string(&buf[host_start..host_end])?;
+    
+    let exit_status_start = host_end;
+    let exit_e = NativeEndian::read_i16(&buf[exit_status_start..exit_status_start + 2]);
+    let exit_s = NativeEndian::read_i16(&buf[exit_status_start + 2..exit_status_start + 4]);
+    
+    //let tv_sec = NativeEndian::read_i32(&buf[exit_status_start + 4..exit_status_start + 8]) as i64;
+
+    // 调整时间戳的位置，可能需要根据系统调整偏移量
+    #[cfg(target_os = "linux")]
+    let time_offset = 336; // Linux下时间戳的偏移量
+    
+    #[cfg(target_os = "macos")]
+    let time_offset = 328; // macOS下时间戳的偏移量
+    
+    let tv_sec = NativeEndian::read_i32(&buf[time_offset..time_offset+4]) as i64;
+    
+    Ok(LoginSession {
+        username: user,
+        tty_device: line,
+        hostname: if host.is_empty() { None } else { Some(host) },
+        session_pid: pid,
+        session_type: UtmpType::from(record_type),
+        login_time: tv_sec,
+        exit_status: if exit_e != 0 || exit_s != 0 {
+            Some((exit_e as i32, exit_s as i32))
+        } else {
+            None
+        },
+    })
+}
 
 
 
