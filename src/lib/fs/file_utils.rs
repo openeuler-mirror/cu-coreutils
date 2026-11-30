@@ -212,7 +212,17 @@ pub fn calculate_indent(line: &str) -> usize {
 
 
 /// 计算字符串的显示宽度（考虑制表符）
-pub fn visual_width(s: &str, tab_size: usize) -> usize { todo!() }
+pub fn visual_width(s: &str, tab_size: usize) -> usize {
+    let mut width = 0;
+    for c in s.chars() {
+        if c == '\t' {
+            width += tab_size - (width % tab_size);
+        } else {
+            width += 1;
+        }
+    }
+    width
+}
 
 /// 在指定位置折断字符串
 pub fn break_string(s: &str, max_width: usize, tab_size: usize) -> (String, String) { todo!() }
