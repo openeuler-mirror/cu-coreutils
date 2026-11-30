@@ -14,7 +14,9 @@ pub struct FilesystemUsage {
 }
 
 impl FilesystemUsage {
-    pub fn total_space(&self) -> u64 { todo!() }
+    pub fn total_space(&self) -> u64 {
+        self.total_blocks * self.block_size
+    }
     
     pub fn free_space(&self) -> u64 { todo!() }
     
