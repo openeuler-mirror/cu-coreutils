@@ -41,7 +41,9 @@ pub fn factorize(num: &str) -> Result<String, FactorError> {
 }
 
 /// Parse input string into i64
-fn parse_number(s: &str) -> Result<i64, FactorError> { todo!() }
+fn parse_number(s: &str) -> Result<i64, FactorError> {
+    s.parse().map_err(|_| FactorError::InvalidNumber(s.to_string()))
+}
 
 /// Convert factors to space-separated string
 fn factors_to_string(factors: &[i64]) -> String { todo!() }
