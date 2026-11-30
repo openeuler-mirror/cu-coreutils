@@ -12,7 +12,17 @@ pub struct ChgrpCommand;
 impl Command for ChgrpCommand {
     type Args = ChgrpArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        for file in &args.files {
+            let path = Path::new(file);
+            if let Err(e) = change_group(path, &args.group, args.recursive, args.silent) {
+                if !args.silent {
+                    return Err(e);
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 fn change_group(path: &Path, group: &str, recursive: bool, silent: bool) -> Result<(), Box<dyn Error>> { todo!() }
