@@ -46,7 +46,9 @@ fn parse_number(s: &str) -> Result<i64, FactorError> {
 }
 
 /// Convert factors to space-separated string
-fn factors_to_string(factors: &[i64]) -> String { todo!() }
+fn factors_to_string(factors: &[i64]) -> String {
+    factors.iter().map(|&f| f.to_string()).collect::<Vec<_>>().join(" ")
+}
 
 /// Compute prime factors of a number (Pollard's Rho algorithm for large numbers)
 fn prime_factors(mut n: i64) -> Vec<i64> { todo!() }
