@@ -58,7 +58,37 @@ where
 }
 
 /// 基础的行折叠功能（用于 fold 命令）
-pub fn fold_line(line: &str, config: &TextProcessingConfig, _buffer: &mut String) -> String { todo!() }
+pub fn fold_line(line: &str, config: &TextProcessingConfig, _buffer: &mut String) -> String {
+    let mut result = String::new();
+    let mut current_pos = 0;
+    let mut chars = line.chars().peekable();
+    let mut pending_char: Option<char> = None;
+    
+    while pending_char.is_some() || chars.peek().is_some() {
+        let c = if let Some(pc) = pending_char.take() {
+            pc
+        } else {
+            chars.next().unwrap()
+        };
+        let char_width = if c == '\t' {
+            config.tab_size - (current_pos % config.tab_size)
+        } else {
+            1
+        };
+        
+        if current_pos + char_width > config.max_width && current_pos > 0 {
+            result.push('\n');
+            current_pos = 0;
+            pending_char = Some(c);
+            continue;
+        }
+        
+        result.push(c);
+        current_pos += char_width;
+    }
+    
+    result
+}
 
 /// 制表符扩展功能（用于 expand 命令）
 pub fn expand_tabs(line: &str, config: &TextProcessingConfig, buffer: &mut String) -> String { todo!() }
