@@ -71,7 +71,26 @@ fn test_arch_default() {
 
 // 测试 list 选项
 #[test]
-fn test_arch_list() { todo!() }
+fn test_arch_list() {
+    let args = ArchArgs {
+        list: true,
+        build: false,
+    };
+    
+    ArchCommand::execute(args).unwrap();
+    
+    let test_args = ArchArgs {
+        list: true,
+        build: false,
+    };
+    let result = test_execute(test_args);
+    
+    // 验证输出包含一些已知架构
+    assert!(result.contains("x86_64"));
+    assert!(result.contains("arm"));
+    assert!(result.contains("mips"));
+    assert!(result.contains("powerpc"));
+}
 
 // 测试 build 选项
 #[test]
