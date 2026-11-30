@@ -99,7 +99,16 @@ pub fn ip_addresses() -> Result<Vec<IpAddr>, SysInfoError> {
 }
 
 /// 清除所有缓存
-pub fn clear_cache() { todo!() }
+pub fn clear_cache() {
+    if let Ok(mut cache) = CACHE.write() {
+        *cache = HostnameCache {
+            full: None,
+            short: None,
+            domain: None,
+            ips: None,
+        };
+    }
+}
 
 
 fn get_system_hostname() -> Result<String, SysInfoError> { todo!() }
