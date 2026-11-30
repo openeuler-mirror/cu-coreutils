@@ -33,7 +33,15 @@ impl From<io::Error> for LinkError {
 }
 
 // 在 links.rs 中修改 create_hard_link 函数
-pub fn create_hard_link(target: &Path, link_path: &Path) -> Result<(), LinkError> { todo!() }
+pub fn create_hard_link(target: &Path, link_path: &Path) -> Result<(), LinkError> {
+    // 检查是否跨设备
+    if !same_device(target, link_path)? {
+        return Err(LinkError::CrossDevice);
+    }
+    
+    std::fs::hard_link(target, link_path)?;
+    Ok(())
+}
 
 // 添加辅助函数检查是否在同一设备
 fn same_device(target: &Path, link_path: &Path) -> Result<bool, io::Error> { todo!() }
