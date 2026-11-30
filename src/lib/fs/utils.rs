@@ -70,7 +70,25 @@ pub fn change_owner(
     path: &Path,
     owner: Option<&str>,
     group: Option<&str>
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    use std::os::unix::fs::chown as unix_chown;
+
+    // 统一返回 Option<u32>
+    let uid = if let Some(owner) = owner {
+        Some(get_user_by_name(owner).map(|u| u.uid).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+
+    let gid = if let Some(group) = group {
+        Some(get_group_by_name(group).map(|g| g.gid).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+
+    unix_chown(path, uid, gid)?;
+    Ok(())
+}
 
 
 /// 设置文件大小（支持绝对和相对大小）
