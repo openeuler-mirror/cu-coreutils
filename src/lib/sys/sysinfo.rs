@@ -161,7 +161,11 @@ fn get_system_ips() -> Result<Vec<IpAddr>, SysInfoError> {
 }
 
 #[cfg(unix)]
-pub fn system_hostid() -> Result<u32, SysInfoError> { todo!() }
+pub fn system_hostid() -> Result<u32, SysInfoError> {
+    let id = unsafe { libc::gethostid() };
+    // 处理符号扩展（某些平台返回有符号整数）
+    Ok(id as u32)
+}
 
 /// 检查终端设备是否活跃（兼容 Linux/macOS）
 pub fn is_tty_active(tty_name: &str) -> Result<bool, SysInfoError> { todo!() }
