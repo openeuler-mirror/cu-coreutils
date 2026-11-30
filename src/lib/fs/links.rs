@@ -44,7 +44,17 @@ pub fn create_hard_link(target: &Path, link_path: &Path) -> Result<(), LinkError
 }
 
 // 添加辅助函数检查是否在同一设备
-fn same_device(target: &Path, link_path: &Path) -> Result<bool, io::Error> { todo!() }
+fn same_device(target: &Path, link_path: &Path) -> Result<bool, io::Error> {
+    #[cfg(unix)] {
+        use std::os::unix::fs::MetadataExt;
+        let target_meta = std::fs::metadata(target)?;
+        let link_meta = std::fs::metadata(link_path.parent().unwrap_or(Path::new(".")))?;
+        Ok(target_meta.dev() == link_meta.dev())
+    }
+    #[cfg(not(unix))] {
+        Ok(true) // 在非Unix系统上不检查
+    }
+}
 
 /// 创建符号链接
 pub fn create_symlink(target: &Path, link_path: &Path) -> Result<(), LinkError> { todo!() }
