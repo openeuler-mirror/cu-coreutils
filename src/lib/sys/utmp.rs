@@ -33,7 +33,15 @@ pub enum UtmpError {
 }
 
 impl fmt::Display for UtmpError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { todo!() }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::IoError(e) => write!(f, "I/O error: {}", e),
+            Self::InvalidUtmpFile => write!(f, "Invalid utmp file format"),
+            Self::UnsupportedPlatform => write!(f, "Unsupported platform"),
+            Self::InvalidUtf8Conversion => write!(f, "Invalid UTF-8 sequence"),
+            Self::InvalidEntry => write!(f, "Invalid utmp entry"),
+        }
+    }
 }
 
 impl Error for UtmpError {}
