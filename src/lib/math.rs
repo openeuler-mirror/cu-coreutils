@@ -1,0 +1,28 @@
+use std::error::Error;
+use std::fmt;
+
+#[derive(Debug)]
+pub enum FactorError {
+    InvalidNumber(String),
+    ZeroNotAllowed,
+    NegativeNumber(i64),
+    Overflow,
+}
+
+impl fmt::Display for FactorError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { todo!() }
+}
+
+impl Error for FactorError {}
+
+/// Factorize a number string and return the result in GNU factor format
+pub fn factorize(num: &str) -> Result<String, FactorError> { todo!() }
+
+/// Parse input string into i64
+fn parse_number(s: &str) -> Result<i64, FactorError> { todo!() }
+
+/// Convert factors to space-separated string
+fn factors_to_string(factors: &[i64]) -> String { todo!() }
+
+/// Compute prime factors of a number (Pollard's Rho algorithm for large numbers)
+fn prime_factors(mut n: i64) -> Vec<i64> { todo!() }
