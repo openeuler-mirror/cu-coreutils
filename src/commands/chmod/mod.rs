@@ -26,7 +26,27 @@ impl Command for ChmodCommand {
     }
 }
 
-fn change_permission(path: &str, mode: &str, recursive: bool) -> Result<(), Box<dyn Error>> { todo!() }
+fn change_permission(path: &str, mode: &str, recursive: bool) -> Result<(), Box<dyn Error>> {
+    let path = Path::new(path);
+    
+    if !path.exists() {
+        return Err(format!("chmod: cannot access '{}': No such file or directory", 
+            path.display()).into());
+    }
+
+    // 设置权限
+    utils::set_permissions(path, mode)?;
+
+    // 递归处理
+    if recursive && path.is_dir() {
+        for entry in fs::read_dir(path)? {
+            let entry = entry?;
+            change_permission(&entry.path().to_string_lossy(), mode, recursive)?;
+        }
+    }
+    
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
