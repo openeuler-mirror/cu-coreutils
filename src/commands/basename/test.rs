@@ -95,4 +95,20 @@ fn test_basename_multiple() {
 
 // 测试多文件模式带后缀
 #[test]
-fn test_basename_multiple_with_suffix() { todo!() }
+fn test_basename_multiple_with_suffix() {
+    let args = BasenameArgs {
+        name: "file1.txt file2.log".to_string(),
+        suffix: Some(".txt".to_string()),
+        multiple: true,
+    };
+    
+    BasenameCommand::execute(args).unwrap();
+    
+    let test_args = BasenameArgs {
+        name: "file1.txt file2.log".to_string(),
+        suffix: Some(".txt".to_string()),
+        multiple: true,
+    };
+    let result = test_execute(test_args);
+    assert_eq!(result, "file1\nfile2.log\n");
+}
