@@ -18,7 +18,20 @@ pub struct TextProcessingConfig {
 }
 
 impl Default for TextProcessingConfig {
-    fn default() -> Self { todo!() }
+    fn default() -> Self {
+        Self {
+            max_width: 80,
+            tab_size: 8,
+            tabs: vec![8],
+            break_words: false,
+            preserve_spaces: false,
+            initial_only: false,
+            crown_margin: false,
+            tagged_paragraph: false,
+            uniform_spacing: false,
+            split_only: false,
+        }
+    }
 }
 
 
