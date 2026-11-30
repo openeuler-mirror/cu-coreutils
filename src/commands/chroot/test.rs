@@ -13,7 +13,17 @@ fn test_execute(args: ChrootArgs) -> Result<(), String> {
 
 // 测试不存在的目录
 #[test]
-fn test_chroot_nonexistent_directory() { todo!() }
+fn test_chroot_nonexistent_directory() {
+    let args = ChrootArgs {
+        newroot: "/nonexistent/directory".to_string(),
+        command: None,
+        args: Vec::new(),
+    };
+    
+    let result = test_execute(args);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().contains("No such directory"));
+}
 
 // 测试非目录路径
 #[test]
