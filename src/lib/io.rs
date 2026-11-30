@@ -61,7 +61,14 @@ pub enum BufferedInput {
 
 impl BufferedInput {
     /// 从路径创建缓冲输入源，"-" 表示标准输入
-    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> { todo!() }
+    pub fn from_path_or_stdin<P: AsRef<Path>>(path: P) -> IoResult<Self> {
+        let path = path.as_ref();
+        if path == Path::new("-") {
+            Ok(Self::Stdin(BufReader::new(io::stdin())))
+        } else {
+            File::open(path).map(|f| Self::File(BufReader::new(f)))
+        }
+    }
 }
 
 impl Read for BufferedInput {
