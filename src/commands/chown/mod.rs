@@ -12,7 +12,35 @@ pub struct ChownCommand;
 impl Command for ChownCommand {
     type Args = ChownArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+    // 解析所有者/组信息
+    let (owner, group) = parse_owner_group(&args.owner_group, &args.reference)?;
+    
+    let mut had_errors = false;
+    
+    for file in &args.files {
+        if let Err(e) = change_ownership(file, owner.as_deref(), group.as_deref(), &args) {
+            had_errors = true;
+            if !args.silent {
+                eprintln!("chown: {}", e);
+            }
+            if !args.recursive {
+                // 非递归模式下，遇到第一个错误就返回（除非是静默模式）
+                if !args.silent {
+                    return Err(e);
+                }
+            }
+            // 递归模式下继续处理其他文件
+        }
+    }
+    
+    // 静默模式下，即使有错误也返回成功
+    if had_errors && !args.silent {
+        return Err("some files could not be processed".into());
+    }
+    
+    Ok(())
+}
 }
 
 /// 解析所有者/组字符串
