@@ -1,0 +1,23 @@
+// src/commands/chroot/test.rs
+use super::*;
+use std::env;
+
+// 辅助函数：捕获 execute 的输出（由于 chroot 的特殊性，主要测试错误处理）
+fn test_execute(args: ChrootArgs) -> Result<(), String> { todo!() }
+
+// 测试不存在的目录
+#[test]
+fn test_chroot_nonexistent_directory() { todo!() }
+
+// 测试非目录路径
+#[test]
+fn test_chroot_not_a_directory() { todo!() }
+
+// 测试在非Unix系统上的错误
+#[test]
+#[cfg(not(unix))]
+fn test_chroot_non_unix() { todo!() }
+
+// 测试参数解析（基本验证）
+#[test]
+fn test_chroot_args_parsing() { todo!() }
