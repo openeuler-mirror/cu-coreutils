@@ -257,7 +257,24 @@ pub fn safe_substring(s: &str, start: usize, max_chars: usize) -> String {
 }
 
 /// 检查是否可以在指定位置折断单词
-pub fn can_break_at(s: &str, pos: usize) -> bool { todo!() }
+pub fn can_break_at(s: &str, pos: usize) -> bool {
+    if pos == 0 || pos >= s.len() {
+        return false;
+    }
+    
+    let prev_char = s.chars().nth(pos - 1);
+    let next_char = s.chars().nth(pos);
+    
+    match (prev_char, next_char) {
+        (Some(p), Some(n)) => {
+            // 在空格处可以折断
+            p.is_whitespace() || n.is_whitespace() ||
+            // 或者在标点符号后
+            (p.is_ascii_punctuation() && !n.is_whitespace())
+        }
+        _ => false,
+    }
+}
 
 /// 快速制表符扩展（用于测试）
 pub fn expand_tabs_quick(line: &str, tab_size: usize) -> String { todo!() }
