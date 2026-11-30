@@ -55,7 +55,23 @@ fn test_basename_basic() {
 
 // 测试带后缀移除的 basename
 #[test]
-fn test_basename_with_suffix() { todo!() }
+fn test_basename_with_suffix() {
+    let args = BasenameArgs {
+        name: "file.txt".to_string(),
+        suffix: Some(".txt".to_string()),
+        multiple: false,
+    };
+    
+    BasenameCommand::execute(args).unwrap();
+    
+    let test_args = BasenameArgs {
+        name: "file.txt".to_string(),
+        suffix: Some(".txt".to_string()),
+        multiple: false,
+    };
+    let result = test_execute(test_args);
+    assert_eq!(result, "file\n");
+}
 
 // 测试多文件模式
 #[test]
