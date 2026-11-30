@@ -116,7 +116,40 @@ fn test_chown_owner_and_group() {
 
 // 测试只修改组 (:group 格式)
 #[test]
-fn test_chown_group_only() { todo!() }
+fn test_chown_group_only() {
+    let temp_file = NamedTempFile::new().unwrap();
+    let (_, test_group) = get_test_owner_and_group();
+    
+    let args = ChownArgs {
+        recursive: false,
+        reference: None,
+        silent: false,
+        verbose: false,
+        owner_group: format!(":{}", test_group),
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+    };
+    
+    // 执行 chown 命令
+    let result = ChownCommand::execute(args);
+    
+    // 检查执行结果
+    if result.is_ok() {
+        assert!(
+            verify_ownership(temp_file.path().to_str().unwrap(), None, Some(&test_group)),
+            "Group was not actually changed to {}",
+            test_group
+        );
+    } else {
+        let error_msg = result.unwrap_err().to_string();
+        assert!(
+            error_msg.contains("Permission denied") || 
+            error_msg.contains("permission") ||
+            error_msg.contains("Operation not permitted"),
+            "Unexpected error: {}",
+            error_msg
+        );
+    }
+}
 
 // 测试无效的所有者/组格式
 #[test]
