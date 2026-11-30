@@ -75,7 +75,23 @@ fn test_basename_with_suffix() {
 
 // 测试多文件模式
 #[test]
-fn test_basename_multiple() { todo!() }
+fn test_basename_multiple() {
+    let args = BasenameArgs {
+        name: "/usr/bin/ls /var/log/file.log".to_string(),
+        suffix: None,
+        multiple: true,
+    };
+    
+    BasenameCommand::execute(args).unwrap();
+    
+    let test_args = BasenameArgs {
+        name: "/usr/bin/ls /var/log/file.log".to_string(),
+        suffix: None,
+        multiple: true,
+    };
+    let result = test_execute(test_args);
+    assert_eq!(result, "ls\nfile.log\n");
+}
 
 // 测试多文件模式带后缀
 #[test]
