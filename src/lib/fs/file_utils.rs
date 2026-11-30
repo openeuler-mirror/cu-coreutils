@@ -277,7 +277,15 @@ pub fn can_break_at(s: &str, pos: usize) -> bool {
 }
 
 /// 快速制表符扩展（用于测试）
-pub fn expand_tabs_quick(line: &str, tab_size: usize) -> String { todo!() }
+pub fn expand_tabs_quick(line: &str, tab_size: usize) -> String {
+    let config = TextProcessingConfig {
+        tab_size,
+        tabs: vec![tab_size],
+        ..TextProcessingConfig::default()
+    };
+    let mut buffer = String::new();
+    expand_tabs(line, &config, &mut buffer)
+}
 
 pub fn split_preserve_spaces(line: &str) -> Vec<String> { todo!() }
 
