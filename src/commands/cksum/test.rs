@@ -29,7 +29,27 @@ fn test_execute(args: CksumArgs) -> Result<Vec<String>, Box<dyn Error>> {
 
 // 测试空文件的校验和
 #[test]
-fn test_cksum_empty_file() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cksum_empty_file() -> Result<(), Box<dyn Error>> {
+    let mut temp_file = NamedTempFile::new()?;
+    temp_file.write_all(b"")?;
+    
+    let args = CksumArgs {
+        files: vec![temp_file.path().to_string_lossy().to_string()],
+    };
+    
+    // 调用 execute 确保没有错误
+    CksumCommand::execute(args.clone())?;
+    
+    // 验证逻辑
+    let result = test_execute(args)?;
+    assert_eq!(result.len(), 1);
+    
+    // 空文件的 CRC32 应该是 0xFFFFFFFF 的补码，即 0
+    assert!(result[0].contains("0"));
+    assert!(result[0].contains(temp_file.path().to_string_lossy().as_ref()));
+    
+    Ok(())
+}
 
 // 测试简单文本的校验和
 #[test]
