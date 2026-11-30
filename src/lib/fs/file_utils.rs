@@ -204,7 +204,11 @@ pub fn format_paragraph(
 }
 
 // 添加计算缩进的辅助函数
-pub fn calculate_indent(line: &str) -> usize { todo!() }
+pub fn calculate_indent(line: &str) -> usize {
+    line.chars()
+        .take_while(|c| c.is_whitespace())
+        .count()
+}
 
 
 /// 计算字符串的显示宽度（考虑制表符）
