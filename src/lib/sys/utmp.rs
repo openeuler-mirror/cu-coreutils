@@ -198,7 +198,24 @@ fn parse_utmp_entry(buf: &[u8]) -> Result<LoginSession, UtmpError> {
 
 
 /// 从文件中查找启动时间记录
-fn find_boot_time_in_file(path: &str) -> Result<Option<i64>, UtmpError> { todo!() }
+fn find_boot_time_in_file(path: &str) -> Result<Option<i64>, UtmpError> {
+    let path = Path::new(path);
+    if !path.exists() {
+        return Ok(None);
+    }
+    
+    let mut file = File::open(path)?;
+    let mut boot_time = None;
+    
+    while let Some(entry) = read_utmp_entry(&mut file)? {
+        if entry.session_type == UtmpType::BootTime {
+            boot_time = Some(entry.login_time);
+            break;
+        }
+    }
+    
+    Ok(boot_time)
+}
 
 /// 解析 C 风格字符串 (以 null 结尾)
 fn parse_c_string(bytes: &[u8]) -> Result<String, UtmpError> { todo!() }
