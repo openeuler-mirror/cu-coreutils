@@ -185,4 +185,6 @@ pub fn get_user_sessions(uid: u32) -> Result<Vec<UserSession>, UserError> {
         .collect())
 }
 /// 检查用户是否有活跃会话
-pub fn has_active_session(uid: u32) -> Result<bool, UserError> { todo!() }
+pub fn has_active_session(uid: u32) -> Result<bool, UserError> {
+    Ok(!get_user_sessions(uid)?.is_empty())
+}
