@@ -66,7 +66,20 @@ pub fn get_user_by_uid(uid: u32) -> Result<User, UserError> {
     }
 }
 
-pub fn get_user_by_name(name: &str) -> Result<User, UserError> { todo!() }
+pub fn get_user_by_name(name: &str) -> Result<User, UserError> {
+    unsafe {
+        let c_name = std::ffi::CString::new(name).map_err(|_| UserError::InvalidUtf8Conversion)?;
+        let passwd = libc::getpwnam(c_name.as_ptr());
+        if passwd.is_null() {
+            return Err(UserError::NotFound);
+        }
+        Ok(User {
+            name: name.to_string(),
+            uid: (*passwd).pw_uid,
+            gid: (*passwd).pw_gid,  // 添加gid
+        })
+    }
+}
 
 // 组相关操作
 pub fn get_group_by_gid(gid: u32) -> Result<Group, UserError> { todo!() }
