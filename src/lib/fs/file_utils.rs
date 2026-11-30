@@ -91,7 +91,43 @@ pub fn fold_line(line: &str, config: &TextProcessingConfig, _buffer: &mut String
 }
 
 /// 制表符扩展功能（用于 expand 命令）
-pub fn expand_tabs(line: &str, config: &TextProcessingConfig, buffer: &mut String) -> String { todo!() }
+pub fn expand_tabs(line: &str, config: &TextProcessingConfig, buffer: &mut String) -> String {
+    buffer.clear();
+    let mut column = 0;
+    let mut in_initial = true;
+    
+    for c in line.chars() {
+        if c == '\t' {
+            if !config.initial_only || in_initial {
+                let spaces_needed = if config.tabs.len() == 1 {
+                    // 单一制表位
+                    config.tab_size - (column % config.tab_size)
+                } else {
+                    // 多制表位
+                    let next_tab_stop = config.tabs.iter()
+                        .find(|&&stop| stop > column)
+                        .copied()
+                        .unwrap_or(column + 1);
+                    next_tab_stop - column
+                };
+                
+                buffer.push_str(&" ".repeat(spaces_needed));
+                column += spaces_needed;
+            } else {
+                buffer.push(c);
+                column += 1;
+            }
+        } else {
+            buffer.push(c);
+            column += 1;
+            if !c.is_whitespace() {
+                in_initial = false;
+            }
+        }
+    }
+    
+    buffer.clone()
+}
 
 /// 文本格式化功能（用于 fmt 命令）
 pub fn format_paragraph(
