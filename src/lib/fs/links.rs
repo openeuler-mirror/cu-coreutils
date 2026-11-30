@@ -1,0 +1,30 @@
+use std::path::Path;
+use std::io;
+
+/// 链接操作错误类型（简化版）
+#[derive(Debug)]
+pub enum LinkError {
+    CrossDevice,
+    AlreadyExists,
+    UnsupportedOperation,
+    IoError(io::Error),
+}
+
+impl std::fmt::Display for LinkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { todo!() }
+}
+
+impl std::error::Error for LinkError {}
+
+impl From<io::Error> for LinkError {
+    fn from(e: io::Error) -> Self { todo!() }
+}
+
+// 在 links.rs 中修改 create_hard_link 函数
+pub fn create_hard_link(target: &Path, link_path: &Path) -> Result<(), LinkError> { todo!() }
+
+// 添加辅助函数检查是否在同一设备
+fn same_device(target: &Path, link_path: &Path) -> Result<bool, io::Error> { todo!() }
+
+/// 创建符号链接
+pub fn create_symlink(target: &Path, link_path: &Path) -> Result<(), LinkError> { todo!() }
