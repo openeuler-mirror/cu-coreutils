@@ -304,7 +304,23 @@ fn detect_os_name() -> String {
 
 
 /// 获取系统平均负载 (1min, 5min, 15min)
-pub fn load_average() -> Result<(f64, f64, f64), SysInfoError> { todo!() }
+pub fn load_average() -> Result<(f64, f64, f64), SysInfoError> {
+    #[cfg(target_os = "linux")] {
+        let content = std::fs::read_to_string("/proc/loadavg")
+            .map_err(|_| SysInfoError::ApiFailed("read /proc/loadavg"))?;
+        
+        let loads: Vec<f64> = content
+            .split_whitespace()
+            .take(3)
+            .map(|s| s.parse().map_err(|_| SysInfoError::ApiFailed("parse loadavg")))
+            .collect::<Result<_, _>>()?;
+            
+        match loads[..] {
+            [one, five, fifteen] => Ok((one, five, fifteen)),
+            _ => Err(SysInfoError::ApiFailed("invalid loadavg format")),
+        }
+    }
+}
 
 
 // ========== CPU 核心数相关 ==========
