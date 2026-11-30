@@ -50,7 +50,23 @@ fn test_process_file_with_number() {
 
 // 测试文件存在性检查
 #[test]
-fn test_cat_file_existence() { todo!() }
+fn test_cat_file_existence() {
+    let mut temp_file = NamedTempFile::new().unwrap();
+    temp_file.write_all(b"test content").unwrap();
+    
+    let args = CatArgs {
+        files: vec![temp_file.path().to_str().unwrap().to_string()],
+        number: false,
+        number_nonblank: false,
+        show_ends: false,
+        show_tabs: false,
+        show_nonprinting: false,
+        squeeze_blank: false,
+    };
+    
+    // 应该成功执行而不panic
+    CatCommand::execute(args).unwrap();
+}
 
 // 测试不存在的文件（应该输出错误但继续执行）
 #[test]
