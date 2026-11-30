@@ -33,4 +33,22 @@ pub fn prepare_env(
 pub fn exec_with_env(
     cmd: &[String],
     env: &HashMap<String, OsString>,
-) -> std::io::Result<()> { todo!() }
+) -> std::io::Result<()> {
+    if cmd.is_empty() {
+        // 无命令时打印环境变量
+        for (k, v) in env {
+            println!("{}={}", k, v.to_string_lossy());
+        }
+        return Ok(());
+    }
+
+    let (program, args) = cmd.split_first().unwrap();
+    let _ = std::process::Command::new(program)
+        .args(args)
+        .env_clear()
+        .envs(env)
+        .exec();  // 完全替换当前进程
+
+    // 只有出错才会执行到这里
+    Err(std::io::Error::last_os_error())
+}
