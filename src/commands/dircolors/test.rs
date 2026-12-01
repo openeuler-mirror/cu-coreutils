@@ -51,7 +51,16 @@ fn test_dircolors_bourne_shell() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试默认输出格式
 #[test]
-fn test_dircolors_default_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_default_output() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dircolors_command(&[])?;
+    
+    // 验证默认输出格式
+    assert!(output.contains("export LS_COLORS="));
+    assert!(output.contains("DIR=01;34"));
+    assert!(output.contains("LINK=01;36"));
+    
+    Ok(())
+}
 
 // 测试使用自定义配置文件
 #[test]
