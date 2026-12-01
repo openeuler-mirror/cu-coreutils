@@ -2,7 +2,21 @@
 use std::process::Command;
 
 // 辅助函数：运行 dirname 命令并捕获输出
-fn run_dirname_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_dirname_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
+    // 运行命令并捕获输出
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("dirname")
+        .args(args)
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    // 读取输出内容
+    let result = String::from_utf8(output.stdout)?;
+    Ok(result)
+}
 
 // 测试基本路径处理
 #[test]
