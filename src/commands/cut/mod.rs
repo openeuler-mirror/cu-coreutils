@@ -194,7 +194,19 @@ fn process_byte_line(
     line: &[u8],
     args: &CutArgs,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let ranges = parse_range_list(args.bytes.as_ref().unwrap(), line.len())?;
+    
+    for range in ranges {
+        for i in range.clone() {
+            if i > 0 && i <= line.len() {
+                output.write_all(&[line[i - 1]])?;
+            }
+        }
+    }
+    
+    Ok(())
+}
 
 fn parse_range_list(list: &str, max_len: usize) -> Result<Vec<std::ops::RangeInclusive<usize>>, Box<dyn Error>> { todo!() }
 
