@@ -65,7 +65,27 @@ fn test_dirname_zero_terminated() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试边界情况
 #[test]
-fn test_dirname_edge_cases() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_edge_cases() -> Result<(), Box<dyn std::error::Error>> {
+    // 根目录
+    let output = run_dirname_command(&["/usr"])?;
+    assert_eq!(output.trim(), "/");
+    
+    let output = run_dirname_command(&["/"])?;
+    assert_eq!(output.trim(), ".");
+    
+    // 当前目录
+    let output = run_dirname_command(&["file.txt"])?;
+    assert_eq!(output.trim(), ".");
+    
+    let output = run_dirname_command(&["./file.txt"])?;
+    assert_eq!(output.trim(), ".");
+    
+    // 空路径（应该输出当前目录）
+    let output = run_dirname_command(&[""])?;
+    assert_eq!(output.trim(), ".");
+    
+    Ok(())
+}
 
 // 测试相对路径
 #[test]
