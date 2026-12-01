@@ -12,7 +12,23 @@ pub struct DircolorsCommand;
 impl Command for DircolorsCommand {
     type Args = DircolorsArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if args.print_database {
+            print_default_database();
+            return Ok(());
+        }
+
+        let config = if let Some(file) = args.file {
+            read_config_file(&file)?
+        } else {
+            find_and_read_config()?
+        };
+
+        let ls_colors = parse_config(&config);
+        print_shell_export(&ls_colors, args.bourne_shell);
+
+        Ok(())
+    }
 }
 
 /// 查找并读取配置文件
