@@ -12,7 +12,44 @@ pub struct CutCommand;
 impl Command for CutCommand {
     type Args = CutArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if !validate_args(&args)? {
+            process::exit(1);
+        }
+
+        let delimiter = if args.delimiter.len() == 1 {
+            args.delimiter.chars().next().unwrap()
+        } else {
+            eprintln!("cut: the delimiter must be a single character");
+            process::exit(1);
+        };
+
+        let mut exit_status = 0;
+        let stdout = std::io::stdout();
+        let mut stdout = stdout.lock();
+
+        if args.files.is_empty() {
+            process_input(BufferedInput::Stdin(std::io::BufReader::new(std::io::stdin())), &args, delimiter, &mut stdout)?;
+        } else {
+            for file in &args.files {
+                if file == "-" {
+                    process_input(BufferedInput::Stdin(std::io::BufReader::new(std::io::stdin())), &args, delimiter, &mut stdout)?;
+                } else if !path_exists(file) {
+                    eprintln!("cut: {}: No such file or directory", file);
+                    exit_status = 1;
+                    continue;
+                } else {
+                    let input = BufferedInput::from_path_or_stdin(file)?;
+                    process_input(input, &args, delimiter, &mut stdout)?;
+                }
+            }
+        }
+
+        if exit_status != 0 {
+            process::exit(exit_status);
+        }
+        Ok(())
+    }
 }
 
 fn validate_args(args: &CutArgs) -> Result<bool, Box<dyn Error>> { todo!() }
