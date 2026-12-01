@@ -94,7 +94,24 @@ fn test_df_with_exclude_type() -> Result<(), Box<dyn Error>> {
 
 // 测试指定特定文件路径
 #[test]
-fn test_df_with_specific_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_with_specific_files() -> Result<(), Box<dyn Error>> {
+    // 使用当前目录作为测试路径
+    let current_dir = std::env::current_dir()?;
+    
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec![current_dir.to_string_lossy().to_string()],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试组合参数
 #[test]
