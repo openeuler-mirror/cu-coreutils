@@ -22,7 +22,25 @@ fn run_du_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
 }
 
 // 测试辅助函数：创建测试目录结构
-fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> { todo!() }
+fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    
+    // 创建文件
+    let mut file1 = File::create(temp_dir.path().join("file1.txt"))?;
+    writeln!(file1, "Hello World")?; // 12 bytes
+    
+    let mut file2 = File::create(temp_dir.path().join("file2.txt"))?;
+    writeln!(file2, "This is a test file with some content")?; // ~35 bytes
+    
+    // 创建子目录
+    let subdir = temp_dir.path().join("subdir");
+    fs::create_dir(&subdir)?;
+    
+    let mut file3 = File::create(subdir.join("file3.txt"))?;
+    writeln!(file3, "Subdirectory file content")?; // ~25 bytes
+    
+    Ok(temp_dir)
+}
 
 // 测试基本磁盘使用统计
 #[test]
