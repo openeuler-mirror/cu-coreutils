@@ -136,4 +136,15 @@ fn test_dirname_mixed_paths() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试带特殊字符的路径
 #[test]
-fn test_dirname_special_chars() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_special_chars() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["path with spaces/file.txt"])?;
+    assert_eq!(output.trim(), "path with spaces");
+    
+    let output = run_dirname_command(&["path-with-dashes/file.txt"])?;
+    assert_eq!(output.trim(), "path-with-dashes");
+    
+    let output = run_dirname_command(&["path_with_underscores/file.txt"])?;
+    assert_eq!(output.trim(), "path_with_underscores");
+    
+    Ok(())
+}
