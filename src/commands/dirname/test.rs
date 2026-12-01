@@ -48,7 +48,20 @@ fn test_dirname_multiple_paths() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试零终止输出
 #[test]
-fn test_dirname_zero_terminated() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_zero_terminated() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["-z", "/usr/bin/ls"])?;
+    assert!(output.ends_with('\0'));
+    assert_eq!(output.trim_end_matches('\0'), "/usr/bin");
+    
+    // 测试多个路径的零终止
+    let output = run_dirname_command(&["-z", "/usr/bin/ls", "/var/log/system.log"])?;
+    let parts: Vec<&str> = output.split('\0').collect();
+    assert_eq!(parts.len(), 3); // 两个路径 + 最后一个空字符串
+    assert_eq!(parts[0], "/usr/bin");
+    assert_eq!(parts[1], "/var/log");
+    
+    Ok(())
+}
 
 // 测试边界情况
 #[test]
