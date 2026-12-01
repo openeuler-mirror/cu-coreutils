@@ -1,0 +1,48 @@
+// src/commands/du/test.rs
+use std::process::Command;
+use tempfile::TempDir;
+use std::fs::{self, File};
+use std::io::Write;
+
+// 辅助函数：运行 du 命令并捕获输出
+fn run_du_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试辅助函数：创建测试目录结构
+fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本磁盘使用统计
+#[test]
+fn test_du_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试人类可读格式
+#[test]
+fn test_du_human_readable() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试汇总模式
+#[test]
+fn test_du_summarize() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试同时使用汇总和人类可读格式
+#[test]
+fn test_du_summarize_human() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试多个路径
+#[test]
+fn test_du_multiple_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试硬链接计数
+#[test]
+fn test_du_count_links() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试默认当前目录
+#[test]
+fn test_du_default_current_dir() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+
+// 测试空目录
+#[test]
+fn test_du_empty_directory() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试文件而不是目录
+#[test]
+fn test_du_single_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
