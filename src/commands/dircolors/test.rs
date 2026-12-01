@@ -85,7 +85,23 @@ fn test_dircolors_custom_config() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试同时使用配置文件和Bourne shell选项
 #[test]
-fn test_dircolors_config_with_bourne_shell() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_config_with_bourne_shell() -> Result<(), Box<dyn std::error::Error>> {
+    // 创建临时配置文件
+    let mut config_file = NamedTempFile::new()?;
+    writeln!(config_file, "DIR 01;35")?;
+    writeln!(config_file, "LINK 01;37")?;
+    
+    let config_path = config_file.path().to_string_lossy();
+    let output = run_dircolors_command(&["-b", &config_path])?;
+    
+    // 验证Bourne shell格式和自定义配置
+    assert!(output.contains("LS_COLORS="));
+    assert!(output.contains("export LS_COLORS"));
+    assert!(output.contains("DIR=01;35"));
+    assert!(output.contains("LINK=01;37"));
+    
+    Ok(())
+}
 
 // 测试空配置文件
 #[test]
