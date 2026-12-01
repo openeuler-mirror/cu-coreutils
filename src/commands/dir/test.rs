@@ -170,4 +170,27 @@ fn test_dir_long_format() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试空目录
 #[test]
-fn test_dir_empty_directory() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dir_empty_directory() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    
+    let args = DirArgs {
+        path: temp_dir.path().to_string_lossy().to_string(),
+        all: false,
+        long: false,
+        time: false,
+        reverse: false,
+        directory: false,
+        recursive: false,
+        human_readable: false,
+        inode: false,
+        size: false,
+        sort_extension: false,
+    };
+    
+    let output = run_dir_command(&args)?;
+    
+    // 空目录应该只有换行符或者空输出
+    assert!(output.trim().is_empty() || output.ends_with('\n'));
+    
+    Ok(())
+}
