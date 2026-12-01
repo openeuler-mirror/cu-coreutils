@@ -208,7 +208,39 @@ fn process_byte_line(
     Ok(())
 }
 
-fn parse_range_list(list: &str, max_len: usize) -> Result<Vec<std::ops::RangeInclusive<usize>>, Box<dyn Error>> { todo!() }
+fn parse_range_list(list: &str, max_len: usize) -> Result<Vec<std::ops::RangeInclusive<usize>>, Box<dyn Error>> {
+    let mut ranges = Vec::new();
+    
+    for part in list.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        
+        let range = if let Some((start_str, end_str)) = part.split_once('-') {
+            let start = if start_str.is_empty() {
+                1
+            } else {
+                start_str.parse::<usize>()?
+            };
+            
+            let end = if end_str.is_empty() {
+                max_len
+            } else {
+                end_str.parse::<usize>()?
+            };
+            
+            start..=end
+        } else {
+            let val = part.parse::<usize>()?;
+            val..=val
+        };
+        
+        ranges.push(range);
+    }
+    
+    Ok(ranges)
+}
 
 #[cfg(test)]
 mod test;
