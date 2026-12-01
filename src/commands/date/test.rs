@@ -52,7 +52,19 @@ fn test_display_date_iso8601() -> Result<(), Box<dyn Error>> {
 
 // 测试显示自定义格式日期
 #[test]
-fn test_display_date_custom_format() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_display_date_custom_format() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: false,
+        iso8601: false,
+        set: None,
+        format: Some("%Y-%m-%d".to_string()),
+    };
+    
+    let result = display_date(&args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试设置系统日期（这个测试会跳过，因为需要root权限）
 #[test]
