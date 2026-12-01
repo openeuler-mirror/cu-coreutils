@@ -114,7 +114,30 @@ fn test_dir_basic_listing() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试显示所有文件（包括隐藏文件）
 #[test]
-fn test_dir_show_all() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dir_show_all() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    
+    let args = DirArgs {
+        path: temp_dir.path().to_string_lossy().to_string(),
+        all: true,
+        long: false,
+        time: false,
+        reverse: false,
+        directory: false,
+        recursive: false,
+        human_readable: false,
+        inode: false,
+        size: false,
+        sort_extension: false,
+    };
+    
+    let output = run_dir_command(&args)?;
+    
+    // 验证输出包含隐藏文件
+    assert!(output.contains(".hidden"));
+    
+    Ok(())
+}
 
 // 测试长格式显示
 #[test]
