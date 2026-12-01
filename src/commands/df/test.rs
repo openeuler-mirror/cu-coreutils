@@ -22,7 +22,21 @@ fn test_df_basic_execution() -> Result<(), Box<dyn Error>> {
 
 // 测试带-all参数的执行
 #[test]
-fn test_df_with_all() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_with_all() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: true,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec![],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试带-human-readable参数的执行
 #[test]
