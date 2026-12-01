@@ -137,7 +137,38 @@ fn parse_dd_operands(operands: &[String]) -> Result<HashMap<String, String>, Box
 }
 
 /// Parse size with suffix multipliers (c=1, w=2, b=512, K=1024, etc.)
-fn parse_size(size_str: &str) -> Result<u64, Box<dyn Error>> { todo!() }
+fn parse_size(size_str: &str) -> Result<u64, Box<dyn Error>> {
+    let s = size_str.trim();
+    if s.is_empty() {
+        return Err("Empty size string".into());
+    }
+
+    // Check if it ends with a suffix
+    let (num_str, multiplier) = if let Some(stripped) = s.strip_suffix('c') {
+        (stripped, 1)
+    } else if let Some(stripped) = s.strip_suffix('w') {
+        (stripped, 2)
+    } else if let Some(stripped) = s.strip_suffix('b') {
+        (stripped, 512)
+    } else if let Some(stripped) = s.strip_suffix('K') {
+        (stripped, 1024)
+    } else if let Some(stripped) = s.strip_suffix('M') {
+        (stripped, 1024 * 1024)
+    } else if let Some(stripped) = s.strip_suffix('G') {
+        (stripped, 1024 * 1024 * 1024)
+    } else if let Some(stripped) = s.strip_suffix("kB") {
+        (stripped, 1000)
+    } else if let Some(stripped) = s.strip_suffix("MB") {
+        (stripped, 1000 * 1000)
+    } else if let Some(stripped) = s.strip_suffix("GB") {
+        (stripped, 1000 * 1000 * 1000)
+    } else {
+        (s, 1) // No suffix, assume bytes
+    };
+
+    let num: u64 = num_str.parse()?;
+    Ok(num * multiplier)
+}
 
 #[cfg(test)]
 mod test;
