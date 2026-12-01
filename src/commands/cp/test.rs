@@ -97,4 +97,44 @@ fn test_cp_force_overwrite() -> Result<(), Box<dyn Error>> {
 
 // 测试复制多个文件到目录
 #[test]
-fn test_cp_multiple_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cp_multiple_files() -> Result<(), Box<dyn Error>> {
+    // 创建多个源文件
+    let mut file1 = NamedTempFile::new()?;
+    writeln!(file1, "file1 content")?;
+    
+    let mut file2 = NamedTempFile::new()?;
+    writeln!(file2, "file2 content")?;
+    
+    // 创建目标目录
+    let dest_dir = TempDir::new()?;
+    
+    let args = CpArgs {
+        sources: vec![
+            file1.path().to_string_lossy().to_string(),
+            file2.path().to_string_lossy().to_string(),
+        ],
+        destination: dest_dir.path().to_string_lossy().to_string(),
+        interactive: false,
+        force: false,
+        recursive: false,
+        preserve: false,
+    };
+    
+    // 执行复制命令
+    CpCommand::execute(args)?;
+    
+    // 验证两个文件都复制成功
+    let dest_file1 = dest_dir.path().join(file1.path().file_name().unwrap());
+    let dest_file2 = dest_dir.path().join(file2.path().file_name().unwrap());
+    
+    assert!(dest_file1.exists());
+    assert!(dest_file2.exists());
+    
+    let content1 = fs::read_to_string(&dest_file1)?;
+    let content2 = fs::read_to_string(&dest_file2)?;
+    
+    assert_eq!(content1.trim(), "file1 content");
+    assert_eq!(content2.trim(), "file2 content");
+    
+    Ok(())
+}
