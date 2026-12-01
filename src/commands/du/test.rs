@@ -94,7 +94,20 @@ fn test_du_summarize() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试同时使用汇总和人类可读格式
 #[test]
-fn test_du_summarize_human() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_summarize_human() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&["-s", "-H", &path])?;
+    
+    // 应该只有一行，且包含人类可读单位
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert_eq!(lines.len(), 1);
+    assert!(output.contains("K") || output.contains("M") || output.contains("B"));
+    assert!(output.contains(&*path)); // 使用 &* 将 Cow 转换为 &str
+    
+    Ok(())
+}
 
 // 测试多个路径
 #[test]
