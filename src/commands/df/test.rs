@@ -171,4 +171,24 @@ fn test_df_empty_files() -> Result<(), Box<dyn Error>> {
 
 // 测试多个文件路径
 #[test]
-fn test_df_multiple_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_multiple_files() -> Result<(), Box<dyn Error>> {
+    let current_dir = std::env::current_dir()?;
+    let temp_dir = std::env::temp_dir();
+    
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec![
+            current_dir.to_string_lossy().to_string(),
+            temp_dir.to_string_lossy().to_string(),
+        ],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
