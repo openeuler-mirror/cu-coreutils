@@ -111,7 +111,23 @@ fn test_du_summarize_human() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个路径
 #[test]
-fn test_du_multiple_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_multiple_paths() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let subdir = temp_dir.path().join("subdir");
+    let subdir_path = subdir.to_string_lossy();
+    let temp_dir_path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&[&*temp_dir_path, &*subdir_path])?; // 使用 &* 转换
+    
+    // 应该包含两个路径的输出
+    assert!(output.contains(&*temp_dir_path)); // 使用 &* 将 Cow 转换为 &str
+    assert!(output.contains(&*subdir_path));   // 使用 &* 将 Cow 转换为 &str
+    
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert!(lines.len() >= 3); // 至少两个路径的统计
+    
+    Ok(())
+}
 
 // 测试硬链接计数
 #[test]
