@@ -34,7 +34,14 @@ fn test_parse_invalid_operands() -> Result<(), Box<dyn Error>> {
 
 // 测试解析大小（带后缀）
 #[test]
-fn test_parse_size_with_suffix() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_parse_size_with_suffix() -> Result<(), Box<dyn Error>> {
+    assert_eq!(parse_size("512")?, 512);
+    assert_eq!(parse_size("1K")?, 1024);
+    assert_eq!(parse_size("1M")?, 1024 * 1024);
+    assert_eq!(parse_size("2b")?, 1024); // b=512 * 2
+    
+    Ok(())
+}
 
 // 测试基本的文件复制功能
 #[test]
