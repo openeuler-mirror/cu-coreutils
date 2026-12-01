@@ -6,7 +6,57 @@ use std::process::Command;
 use std::fs::{self, File};
 
 // 辅助函数：运行 dir 命令并捕获输出
-fn run_dir_command(args: &DirArgs) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_dir_command(args: &DirArgs) -> Result<String, Box<dyn std::error::Error>> {
+    // 构建命令行参数
+    let mut cmd_args = Vec::new();
+    cmd_args.push("dir".to_string());
+    
+    if args.all {
+        cmd_args.push("-a".to_string());
+    }
+    if args.long {
+        cmd_args.push("-l".to_string());
+    }
+    if args.time {
+        cmd_args.push("-t".to_string());
+    }
+    if args.reverse {
+        cmd_args.push("-r".to_string());
+    }
+    if args.directory {
+        cmd_args.push("-d".to_string());
+    }
+    if args.recursive {
+        cmd_args.push("-R".to_string());
+    }
+    if args.human_readable {
+        cmd_args.push("-H".to_string());
+    }
+    if args.inode {
+        cmd_args.push("-i".to_string());
+    }
+    if args.size {
+        cmd_args.push("-S".to_string());
+    }
+    if args.sort_extension {
+        cmd_args.push("-X".to_string());
+    }
+    
+    cmd_args.push(args.path.clone());
+    
+    // 运行命令并捕获输出
+    let output = Command::new("target/debug/cu-coreutils")
+        .args(&cmd_args)
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    // 读取输出内容
+    let result = String::from_utf8(output.stdout)?;
+    Ok(result)
+}
 
 // 测试辅助函数：创建临时目录结构
 fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> { todo!() }
