@@ -3,7 +3,20 @@ use super::*;
 
 // 测试显示默认格式日期
 #[test]
-fn test_display_date_default() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_display_date_default() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: false,
+        iso8601: false,
+        set: None,
+        format: None,
+    };
+    
+    // 由于日期是动态的，我们主要测试函数不会panic
+    let result = display_date(&args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试显示RFC 2822格式日期
 #[test]
