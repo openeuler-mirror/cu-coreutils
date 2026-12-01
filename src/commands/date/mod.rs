@@ -66,7 +66,19 @@ fn display_date(args: &DateArgs) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn set_system_date(date_str: &str) -> Result<(), Box<dyn Error>> { todo!() }
+fn set_system_date(date_str: &str) -> Result<(), Box<dyn Error>> {
+    #[cfg(target_os = "linux")]
+    let status = StdCommand::new("date")
+        .arg("-s")
+        .arg(date_str)
+        .status()?;
+    
+    if !status.success() {
+        return Err("Failed to set system date".into());
+    }
+    
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
