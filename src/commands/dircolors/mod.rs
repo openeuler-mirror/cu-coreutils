@@ -54,7 +54,9 @@ fn find_and_read_config() -> Result<String, Box<dyn Error>> {
 }
 
 /// 读取指定配置文件
-fn read_config_file(path: &str) -> Result<String, Box<dyn Error>> { todo!() }
+fn read_config_file(path: &str) -> Result<String, Box<dyn Error>> {
+    Ok(fs::read_to_string(path)?)
+}
 
 /// 解析配置文件内容
 fn parse_config(config: &str) -> HashMap<String, String> { todo!() }
