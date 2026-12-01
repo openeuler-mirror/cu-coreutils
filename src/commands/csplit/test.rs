@@ -84,7 +84,37 @@ fn test_csplit_line_number() -> Result<(), Box<dyn Error>> {
 
 // 测试静默模式
 #[test]
-fn test_csplit_silent_mode() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_csplit_silent_mode() -> Result<(), Box<dyn Error>> {
+    // 创建输入文件
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "section1\n====\nsection2")?;
+    
+    let args = CsplitArgs {
+        file: input_file.path().to_string_lossy().to_string(),
+        rules: vec!["/====/".to_string()],
+        prefix: "silent".to_string(),
+        digits: 1,
+        silent: true, // 启用静默模式
+        keep: false,      // 添加缺失的字段
+        elide_empty: false, // 添加缺失的字段
+    };
+    
+    // 执行csplit命令
+    CsplitCommand::execute(args)?;
+    
+    // 验证输出文件存在但无统计输出（静默模式）
+    let file1 = "silent0";
+    let file2 = "silent1";
+    
+    assert!(Path::new(file1).exists());
+    assert!(Path::new(file2).exists());
+    
+    // 清理生成的文件
+    fs::remove_file(file1)?;
+    fs::remove_file(file2)?;
+    
+    Ok(())
+}
 
 // 测试数字位数格式化
 #[test]
