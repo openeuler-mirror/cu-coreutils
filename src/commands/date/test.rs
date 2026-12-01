@@ -121,4 +121,16 @@ fn test_custom_format_priority() -> Result<(), Box<dyn Error>> {
 
 // 测试空命令执行（无设置操作）
 #[test]
-fn test_date_command_no_set() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_date_command_no_set() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: false,
+        iso8601: false,
+        set: None,
+        format: None,
+    };
+    
+    let result = DateCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
