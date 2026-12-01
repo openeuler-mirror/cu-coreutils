@@ -143,7 +143,29 @@ fn test_dd_with_struct_fields() -> Result<(), Box<dyn Error>> {
 
 // 测试不存在的输入文件
 #[test]
-fn test_dd_nonexistent_input_file() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_dd_nonexistent_input_file() -> Result<(), Box<dyn Error>> {
+    let output_file = NamedTempFile::new()?;
+    
+    let args = DdArgs {
+        bs: None,
+        count: None,
+        ibs: None,
+        if_: None,
+        obs: None,
+        of: None,
+        seek: None,
+        skip: None,
+        operands: vec![
+            "if=nonexistent.txt".to_string(),
+            format!("of={}", output_file.path().to_string_lossy()),
+        ],
+    };
+    
+    let result = DdCommand::execute(args);
+    assert!(result.is_err());
+    
+    Ok(())
+}
 
 // 测试缺少必需参数
 #[test]
