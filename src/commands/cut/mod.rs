@@ -52,7 +52,25 @@ impl Command for CutCommand {
     }
 }
 
-fn validate_args(args: &CutArgs) -> Result<bool, Box<dyn Error>> { todo!() }
+fn validate_args(args: &CutArgs) -> Result<bool, Box<dyn Error>> {
+    let mut valid = true;
+    
+    // Check that only one of -b, -c, or -f is specified
+    let mut modes = 0;
+    if args.bytes.is_some() { modes += 1; }
+    if args.chars.is_some() { modes += 1; }
+    if args.fields.is_some() { modes += 1; }
+    
+    if modes == 0 {
+        eprintln!("cut: you must specify a list of bytes, characters, or fields");
+        valid = false;
+    } else if modes > 1 {
+        eprintln!("cut: only one type of list may be specified");
+        valid = false;
+    }
+    
+    Ok(valid)
+}
 
 fn process_input<R: BufRead>(
     mut input: R,
