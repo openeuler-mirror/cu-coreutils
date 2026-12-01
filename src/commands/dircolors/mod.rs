@@ -91,7 +91,24 @@ fn print_shell_export(colors: &HashMap<String, String>, bourne_shell: bool) {
 }
 
 /// 打印默认数据库
-fn print_default_database() { todo!() }
+fn print_default_database() {
+    println!("# Default color setup for dircolors");
+    println!("#");
+    println!("DIR 01;34   # directory");
+    println!("LINK 01;36  # symbolic link");
+    println!("FIFO 40;33  # pipe");
+    println!("SOCK 01;35  # socket");
+    println!("DOOR 01;35  # door");
+    println!("BLK 40;33;01  # block device driver");
+    println!("CHR 40;33;01  # character device driver");
+    println!("ORPHAN 40;31;01 # orphaned symlink");
+    println!("EXEC 01;32  # executable");
+    println!("*.tar 31    # tar archives");
+    println!("*.gz 31     # gzip compressed");
+    println!("*.zip 31    # zip archives");
+    println!("*.png 35    # png images");
+    println!("*.jpg 35    # jpeg images");
+}
 
 /// 内置默认配置
 const DEFAULT_CONFIG: &str = r#"
