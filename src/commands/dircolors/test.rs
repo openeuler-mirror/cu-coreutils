@@ -37,7 +37,17 @@ fn test_dircolors_print_database() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试Bourne shell输出格式
 #[test]
-fn test_dircolors_bourne_shell() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_bourne_shell() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dircolors_command(&["-b"])?;
+    
+    // 验证Bourne shell格式
+    assert!(output.contains("LS_COLORS="));
+    assert!(output.contains("export LS_COLORS"));
+    assert!(output.contains("DIR=01;34"));
+    assert!(output.contains("LINK=01;36"));
+    
+    Ok(())
+}
 
 // 测试默认输出格式
 #[test]
