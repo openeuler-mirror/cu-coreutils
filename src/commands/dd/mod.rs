@@ -122,7 +122,19 @@ impl Command for DdCommand {
 }
 
 /// 解析 dd 命令的 key=value 格式参数
-fn parse_dd_operands(operands: &[String]) -> Result<HashMap<String, String>, Box<dyn Error>> { todo!() }
+fn parse_dd_operands(operands: &[String]) -> Result<HashMap<String, String>, Box<dyn Error>> {
+    let mut params = HashMap::new();
+    
+    for operand in operands {
+        if let Some((key, value)) = operand.split_once('=') {
+            params.insert(key.to_lowercase(), value.to_string());
+        } else {
+            return Err(format!("invalid operand format: {}", operand).into());
+        }
+    }
+    
+    Ok(params)
+}
 
 /// Parse size with suffix multipliers (c=1, w=2, b=512, K=1024, etc.)
 fn parse_size(size_str: &str) -> Result<u64, Box<dyn Error>> { todo!() }
