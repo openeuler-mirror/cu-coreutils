@@ -5,7 +5,21 @@ use tempfile::NamedTempFile;
 
 // 测试解析dd操作数
 #[test]
-fn test_parse_dd_operands() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_parse_dd_operands() -> Result<(), Box<dyn Error>> {
+    let operands = vec![
+        "if=test.txt".to_string(),
+        "of=output.txt".to_string(),
+        "bs=1024".to_string(),
+    ];
+    
+    let params = parse_dd_operands(&operands)?;
+    
+    assert_eq!(params.get("if"), Some(&"test.txt".to_string()));
+    assert_eq!(params.get("of"), Some(&"output.txt".to_string()));
+    assert_eq!(params.get("bs"), Some(&"1024".to_string()));
+    
+    Ok(())
+}
 
 // 测试解析无效的操作数格式
 #[test]
