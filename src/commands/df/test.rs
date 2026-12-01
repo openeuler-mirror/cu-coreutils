@@ -133,7 +133,23 @@ fn test_df_with_combined_args() -> Result<(), Box<dyn Error>> {
 
 // 测试不存在的路径（应该gracefully处理）
 #[test]
-fn test_df_with_nonexistent_path() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_with_nonexistent_path() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec!["/nonexistent/path".to_string()],
+    };
+    
+    let result = DfCommand::execute(args);
+    // 不存在的路径不应该导致panic，但可能返回空结果或错误
+    // 我们只检查函数是否执行完成
+    println!("Result: {:?}", result);
+    
+    Ok(())
+}
 
 // 测试空文件列表
 #[test]
