@@ -169,4 +169,21 @@ fn test_dd_nonexistent_input_file() -> Result<(), Box<dyn Error>> {
 
 // 测试缺少必需参数
 #[test]
-fn test_dd_missing_required_params() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_dd_missing_required_params() -> Result<(), Box<dyn Error>> {
+    let args = DdArgs {
+        bs: None,
+        count: None,
+        ibs: None,
+        if_: None,
+        obs: None,
+        of: None,
+        seek: None,
+        skip: None,
+        operands: vec![],
+    };
+    
+    let result = DdCommand::execute(args);
+    assert!(result.is_err());
+    
+    Ok(())
+}
