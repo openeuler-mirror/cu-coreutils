@@ -22,7 +22,18 @@ fn run_dircolors_command(args: &[&str]) -> Result<String, Box<dyn std::error::Er
 
 // 测试打印默认数据库
 #[test]
-fn test_dircolors_print_database() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_print_database() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dircolors_command(&["-p"])?;
+    
+    // 验证输出包含默认配置内容
+    assert!(output.contains("# Default color setup for dircolors"));
+    assert!(output.contains("DIR 01;34"));
+    assert!(output.contains("LINK 01;36"));
+    assert!(output.contains("EXEC 01;32"));
+    assert!(output.contains("*.tar 31"));
+    
+    Ok(())
+}
 
 // 测试Bourne shell输出格式
 #[test]
