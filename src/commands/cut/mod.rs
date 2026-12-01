@@ -175,7 +175,20 @@ fn process_bytes_line(
     line: &str,
     args: &CutArgs,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let bytes = line.as_bytes();
+    let ranges = parse_range_list(args.bytes.as_ref().unwrap(), bytes.len())?;
+    
+    for range in ranges {
+        for i in range.clone() {
+            if i > 0 && i <= bytes.len() {
+                output.write_all(&[bytes[i - 1]])?;
+            }
+        }
+    }
+    
+    Ok(())
+}
 
 fn process_byte_line(
     line: &[u8],
