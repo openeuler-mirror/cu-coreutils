@@ -39,7 +39,18 @@ fn print_entry(entry: &DiskUsage, human: bool) {  // 直接使用 DiskUsage 类�
 }
 
 /// 人类可读大小格式化
-fn humanize_size(bytes: u64) -> String { todo!() }
+fn humanize_size(bytes: u64) -> String {
+    const UNITS: [&str; 6] = ["B", "K", "M", "G", "T", "P"];
+    let mut size = bytes as f64;
+    let mut unit_idx = 0;
+
+    while size >= 1024.0 && unit_idx < UNITS.len() - 1 {
+        size /= 1024.0;
+        unit_idx += 1;
+    }
+
+    format!("{:.1}{}", size, UNITS[unit_idx])
+}
 
 
 #[cfg(test)]
