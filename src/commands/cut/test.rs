@@ -134,4 +134,28 @@ fn test_cut_single_field() -> Result<(), Box<dyn Error>> {
 
 // 测试范围字段选择
 #[test]
-fn test_cut_field_range() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cut_field_range() -> Result<(), Box<dyn Error>> {
+    let mut file = NamedTempFile::new()?;
+    writeln!(file, "1-2-3-4-5")?;
+    writeln!(file, "a-b-c-d-e")?;
+    
+    let args = CutArgs {
+        files: vec![file.path().to_string_lossy().to_string()],
+        delimiter: "-".to_string(),
+        fields: Some("2-4".to_string()),
+        bytes: None,
+        chars: None,
+        only_delimited: false,
+        complement: false,
+        zero_terminated: false,
+    };
+    
+    let output = run_cut_with_output(args)?;
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0], "2-3-4");
+    assert_eq!(lines[1], "b-c-d");
+    
+    Ok(())
+}
