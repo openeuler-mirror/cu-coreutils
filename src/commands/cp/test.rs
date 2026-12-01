@@ -5,7 +5,34 @@ use tempfile::{NamedTempFile, TempDir};
 
 // 测试基本文件复制功能
 #[test]
-fn test_cp_basic_file() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cp_basic_file() -> Result<(), Box<dyn Error>> {
+    // 创建源文件
+    let mut source_file = NamedTempFile::new()?;
+    writeln!(source_file, "test content")?;
+    
+    // 创建目标文件路径
+    let dest_dir = TempDir::new()?;
+    let dest_path = dest_dir.path().join("copied_file.txt");
+    
+    let args = CpArgs {
+        sources: vec![source_file.path().to_string_lossy().to_string()],
+        destination: dest_path.to_string_lossy().to_string(),
+        interactive: false,
+        force: false,
+        recursive: false,
+        preserve: false,
+    };
+    
+    // 执行复制命令
+    CpCommand::execute(args)?;
+    
+    // 验证文件是否复制成功
+    assert!(dest_path.exists());
+    let content = fs::read_to_string(&dest_path)?;
+    assert_eq!(content.trim(), "test content");
+    
+    Ok(())
+}
 
 // 测试复制到目录
 #[test]
