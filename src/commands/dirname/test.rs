@@ -104,7 +104,15 @@ fn test_dirname_relative_paths() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试文件名只有一层
 #[test]
-fn test_dirname_single_level() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_single_level() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["filename"])?;
+    assert_eq!(output.trim(), ".");
+    
+    let output = run_dirname_command(&[".hidden"])?;
+    assert_eq!(output.trim(), ".");
+    
+    Ok(())
+}
 
 // 测试混合路径类型
 #[test]
