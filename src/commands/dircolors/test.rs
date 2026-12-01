@@ -120,4 +120,19 @@ fn test_dircolors_empty_config() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试无效配置文件内容
 #[test]
-fn test_dircolors_invalid_config() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_invalid_config() -> Result<(), Box<dyn std::error::Error>> {
+    // 创建包含无效内容的配置文件
+    let mut config_file = NamedTempFile::new()?;
+    writeln!(config_file, "INVALID_LINE_WITHOUT_SPACE")?;
+    writeln!(config_file, "DIR 01;34")?;
+    writeln!(config_file, "ANOTHER_INVALID_LINE")?;
+    
+    let config_path = config_file.path().to_string_lossy();
+    let output = run_dircolors_command(&[&config_path])?;
+    
+    // 应该只解析有效的行
+    assert!(output.contains("DIR=01;34"));
+    // 无效行应该被忽略
+    
+    Ok(())
+}
