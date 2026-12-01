@@ -11,7 +11,20 @@ pub struct DuCommand;
 impl Command for DuCommand {
     type Args = DuArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        for path in &args.paths {
+            let usage = calculate_usage(
+                Path::new(path),
+                args.count_links,
+                args.summarize,
+            )?;
+
+            for entry in usage {
+                print_entry(&entry, args.human);
+            }
+        }
+        Ok(())
+    }
 }
 
 /// 格式化输出
