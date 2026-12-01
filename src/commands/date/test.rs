@@ -36,7 +36,19 @@ fn test_display_date_rfc2822() -> Result<(), Box<dyn Error>> {
 
 // 测试显示ISO 8601格式日期
 #[test]
-fn test_display_date_iso8601() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_display_date_iso8601() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: false,
+        iso8601: true,
+        set: None,
+        format: None,
+    };
+    
+    let result = display_date(&args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试显示自定义格式日期
 #[test]
