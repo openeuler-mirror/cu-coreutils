@@ -131,7 +131,9 @@ fn split_file(
 
 
 /// 获取输出路径（带数字格式化）
-fn get_output_path(prefix: &str, count: u32, digits: u8) -> String { todo!() }
+fn get_output_path(prefix: &str, count: u32, digits: u8) -> String {
+    format!("{}{:0width$}", prefix, count, width = digits as usize)
+}
 
 #[cfg(test)]
 mod test;
