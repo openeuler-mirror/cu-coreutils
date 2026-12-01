@@ -76,7 +76,21 @@ fn test_df_with_print_type() -> Result<(), Box<dyn Error>> {
 
 // 测试带-exclude-type参数的执行
 #[test]
-fn test_df_with_exclude_type() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_with_exclude_type() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: Some("tmpfs".to_string()),
+        files: vec![],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试指定特定文件路径
 #[test]
