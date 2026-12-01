@@ -59,7 +59,22 @@ fn read_config_file(path: &str) -> Result<String, Box<dyn Error>> {
 }
 
 /// 解析配置文件内容
-fn parse_config(config: &str) -> HashMap<String, String> { todo!() }
+fn parse_config(config: &str) -> HashMap<String, String> {
+    let mut colors = HashMap::new();
+    
+    for line in config.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+
+        if let Some((key, value)) = line.split_once(char::is_whitespace) {
+            colors.insert(key.to_string(), value.trim().to_string());
+        }
+    }
+    
+    colors
+}
 
 /// 打印适合shell eval的输出
 fn print_shell_export(colors: &HashMap<String, String>, bourne_shell: bool) { todo!() }
