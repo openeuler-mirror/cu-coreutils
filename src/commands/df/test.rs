@@ -153,7 +153,21 @@ fn test_df_with_nonexistent_path() -> Result<(), Box<dyn Error>> {
 
 // 测试空文件列表
 #[test]
-fn test_df_empty_files() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_empty_files() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec![],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试多个文件路径
 #[test]
