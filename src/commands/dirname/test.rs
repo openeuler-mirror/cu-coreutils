@@ -35,7 +35,16 @@ fn test_dirname_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个路径参数
 #[test]
-fn test_dirname_multiple_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_multiple_paths() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["/usr/bin/ls", "/var/log/system.log"])?;
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0], "/usr/bin");
+    assert_eq!(lines[1], "/var/log");
+    
+    Ok(())
+}
 
 // 测试零终止输出
 #[test]
