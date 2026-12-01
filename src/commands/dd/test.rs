@@ -81,7 +81,36 @@ fn test_dd_basic_copy() -> Result<(), Box<dyn Error>> {
 
 // 测试带块大小参数的文件复制
 #[test]
-fn test_dd_with_bs() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_dd_with_bs() -> Result<(), Box<dyn Error>> {
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "Test data for dd")?;
+    
+    let output_file = NamedTempFile::new()?;
+    
+    let args = DdArgs {
+        bs: None,  // 通过operands传递
+        count: None,
+        ibs: None,
+        if_: None,
+        obs: None,
+        of: None,
+        seek: None,
+        skip: None,
+        operands: vec![
+            format!("if={}", input_file.path().to_string_lossy()),
+            format!("of={}", output_file.path().to_string_lossy()),
+            "bs=1024".to_string(),
+        ],
+    };
+    
+    let result = DdCommand::execute(args);
+    assert!(result.is_ok());
+    
+    let output_content = std::fs::read_to_string(output_file.path())?;
+    assert_eq!(output_content, "Test data for dd\n");
+    
+    Ok(())
+}
 
 // 测试使用结构体字段参数（如果实现支持的话）
 #[test]
