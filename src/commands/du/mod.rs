@@ -28,7 +28,15 @@ impl Command for DuCommand {
 }
 
 /// 格式化输出
-fn print_entry(entry: &DiskUsage, human: bool) { todo!() }
+fn print_entry(entry: &DiskUsage, human: bool) {  // 直接使用 DiskUsage 类型
+    let size = if human {
+        humanize_size(entry.blocks * 512) // GNU du默认显示块数*512
+    } else {
+        format!("{}", entry.blocks) // 原始块数
+    };
+    
+    println!("{}\t{}", size, entry.path.display());
+}
 
 /// 人类可读大小格式化
 fn humanize_size(bytes: u64) -> String { todo!() }
