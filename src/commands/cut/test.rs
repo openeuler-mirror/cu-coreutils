@@ -78,7 +78,31 @@ fn process_input_test<R: io::BufRead>(
 
 // 测试基本字段切割功能
 #[test]
-fn test_cut_fields_basic() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cut_fields_basic() -> Result<(), Box<dyn Error>> {
+    let mut file = NamedTempFile::new()?;
+    writeln!(file, "apple:banana:cherry")?;
+    writeln!(file, "date:fig:grape")?;
+    
+    let args = CutArgs {
+        files: vec![file.path().to_string_lossy().to_string()],
+        delimiter: ":".to_string(),
+        fields: Some("1,3".to_string()),
+        bytes: None,
+        chars: None,
+        only_delimited: false,
+        complement: false,
+        zero_terminated: false,
+    };
+    
+    let output = run_cut_with_output(args)?;
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0], "apple:cherry");
+    assert_eq!(lines[1], "date:grape");
+    
+    Ok(())
+}
 
 // 测试单个字段选择
 #[test]
