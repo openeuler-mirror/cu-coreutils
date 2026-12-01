@@ -1,0 +1,37 @@
+// src/commands/dirname/test.rs
+use std::process::Command;
+
+// 辅助函数：运行 dirname 命令并捕获输出
+fn run_dirname_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本路径处理
+#[test]
+fn test_dirname_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试多个路径参数
+#[test]
+fn test_dirname_multiple_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试零终止输出
+#[test]
+fn test_dirname_zero_terminated() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试边界情况
+#[test]
+fn test_dirname_edge_cases() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试相对路径
+#[test]
+fn test_dirname_relative_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试文件名只有一层
+#[test]
+fn test_dirname_single_level() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试混合路径类型
+#[test]
+fn test_dirname_mixed_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试带特殊字符的路径
+#[test]
+fn test_dirname_special_chars() -> Result<(), Box<dyn std::error::Error>> { todo!() }
