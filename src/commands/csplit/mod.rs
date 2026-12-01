@@ -40,7 +40,23 @@ enum SplitRule {
     Offset(i64),      // 预留偏移量功能
 }
 
-fn parse_rules(rules: &[String]) -> Result<Vec<SplitRule>, Box<dyn Error>> { todo!() }
+fn parse_rules(rules: &[String]) -> Result<Vec<SplitRule>, Box<dyn Error>> {
+    rules.iter().map(|rule| {
+        if let Some(pat) = rule.strip_prefix('/').and_then(|s| s.strip_suffix('/')) {
+            Ok(SplitRule::Include(Regex::new(pat)?))
+        } else if let Some(pat) = rule.strip_prefix('%').and_then(|s| s.strip_suffix('%')) {
+            Ok(SplitRule::Exclude(Regex::new(pat)?))
+        } else if let Some(num) = rule.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
+            Ok(SplitRule::Repeat(num.parse()?))
+        } else if let Ok(num) = rule.parse::<u64>() {
+            Ok(SplitRule::LineNumber(num))
+        } else if let Ok(offset) = rule.parse::<i64>() {
+            Ok(SplitRule::Offset(offset))
+        } else {
+            Err(format!("csplit: malformed rule: '{}'", rule).into())
+        }
+    }).collect()
+}
 
 fn split_file(
     input: &mut BufferedInput,
