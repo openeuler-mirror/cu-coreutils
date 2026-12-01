@@ -78,7 +78,19 @@ fn test_du_human_readable() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试汇总模式
 #[test]
-fn test_du_summarize() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_summarize() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&["-s", &path])?;
+    
+    // 汇总模式应该只有一行输出
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert_eq!(lines.len(), 1);
+    assert!(output.contains(&*path)); // 使用 &* 将 Cow 转换为 &str
+    
+    Ok(())
+}
 
 // 测试同时使用汇总和人类可读格式
 #[test]
