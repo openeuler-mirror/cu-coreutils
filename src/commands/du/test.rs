@@ -44,7 +44,22 @@ fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> {
 
 // 测试基本磁盘使用统计
 #[test]
-fn test_du_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&[&path])?;
+    
+    // 验证输出包含路径和大小信息
+    assert!(output.contains(&*path)); // 使用 &* 将 Cow 转换为 &str
+    assert!(output.contains("\t")); // 应该包含制表符分隔
+    
+    // 输出应该有多行（目录和子目录）
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert!(lines.len() >= 2);
+    
+    Ok(())
+}
 
 // 测试人类可读格式
 #[test]
