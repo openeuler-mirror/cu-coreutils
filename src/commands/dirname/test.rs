@@ -116,7 +116,23 @@ fn test_dirname_single_level() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试混合路径类型
 #[test]
-fn test_dirname_mixed_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_mixed_paths() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&[
+        "/absolute/path/file.txt",
+        "relative/path/file.txt",
+        "singlefile",
+        "/rootfile"
+    ])?;
+    
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert_eq!(lines.len(), 4);
+    assert_eq!(lines[0], "/absolute/path");
+    assert_eq!(lines[1], "relative/path");
+    assert_eq!(lines[2], ".");
+    assert_eq!(lines[3], "/");
+    
+    Ok(())
+}
 
 // 测试带特殊字符的路径
 #[test]
