@@ -156,7 +156,20 @@ fn process_chars_line(
     line: &str,
     args: &CutArgs,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let chars: Vec<char> = line.chars().collect();
+    let ranges = parse_range_list(args.chars.as_ref().unwrap(), chars.len())?;
+    
+    for range in ranges {
+        for i in range.clone() {
+            if i > 0 && i <= chars.len() {
+                write!(output, "{}", chars[i - 1])?;
+            }
+        }
+    }
+    
+    Ok(())
+}
 
 fn process_bytes_line(
     line: &str,
