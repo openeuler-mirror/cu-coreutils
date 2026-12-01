@@ -11,7 +11,10 @@ pub struct DirCommand;
 impl Command for DirCommand {
     type Args = DirArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        list_directory(&args.path, &args)?;
+        Ok(())
+    }
 }
 
 fn list_directory(path: &str, args: &DirArgs) -> Result<(), Box<dyn Error>> { todo!() }
