@@ -141,7 +141,32 @@ fn test_dir_show_all() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试长格式显示
 #[test]
-fn test_dir_long_format() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dir_long_format() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    
+    let args = DirArgs {
+        path: temp_dir.path().to_string_lossy().to_string(),
+        all: false,
+        long: true,
+        time: false,
+        reverse: false,
+        directory: false,
+        recursive: false,
+        human_readable: false,
+        inode: false,
+        size: false,
+        sort_extension: false,
+    };
+    
+    let output = run_dir_command(&args)?;
+    
+    // 验证长格式输出包含权限信息
+    assert!(output.contains("rw"));
+    // 验证包含文件大小信息
+    assert!(output.contains("12")); // Hello World + newline = 12 bytes
+    
+    Ok(())
+}
 
 // 测试空目录
 #[test]
