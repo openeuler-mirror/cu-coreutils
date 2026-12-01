@@ -36,7 +36,34 @@ fn test_cp_basic_file() -> Result<(), Box<dyn Error>> {
 
 // 测试复制到目录
 #[test]
-fn test_cp_to_directory() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cp_to_directory() -> Result<(), Box<dyn Error>> {
+    // 创建源文件
+    let mut source_file = NamedTempFile::new()?;
+    writeln!(source_file, "directory test")?;
+    
+    // 创建目标目录
+    let dest_dir = TempDir::new()?;
+    
+    let args = CpArgs {
+        sources: vec![source_file.path().to_string_lossy().to_string()],
+        destination: dest_dir.path().to_string_lossy().to_string(),
+        interactive: false,
+        force: false,
+        recursive: false,
+        preserve: false,
+    };
+    
+    // 执行复制命令
+    CpCommand::execute(args)?;
+    
+    // 验证文件是否复制到目录中
+    let dest_file = dest_dir.path().join(source_file.path().file_name().unwrap());
+    assert!(dest_file.exists());
+    let content = fs::read_to_string(&dest_file)?;
+    assert_eq!(content.trim(), "directory test");
+    
+    Ok(())
+}
 
 // 测试强制覆盖
 #[test]
