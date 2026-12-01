@@ -116,7 +116,20 @@ fn print_mount_info(
 }
 
 /// 打印无法访问的挂载点信息
-fn print_unaccessible_mount(mount: &mount::MountInfo, args: &DfArgs) { todo!() }
+fn print_unaccessible_mount(mount: &mount::MountInfo, args: &DfArgs) {
+    if args.print_type {
+        println!("{:<20} {:<10} {:<10} {:<10} {:<5} {:<10} {:<}", 
+            mount.device,
+            mount.fs_type,
+            "-", "-", "-", "-",
+            mount.mount_point);
+    } else {
+        println!("{:<20} {:<10} {:<10} {:<5} {:<10} {:<}", 
+            mount.device,
+            "-", "-", "-", "-",
+            mount.mount_point);
+    }
+}
 
 #[cfg(test)]
 mod test;
