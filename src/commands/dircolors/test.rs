@@ -105,7 +105,18 @@ fn test_dircolors_config_with_bourne_shell() -> Result<(), Box<dyn std::error::E
 
 // 测试空配置文件
 #[test]
-fn test_dircolors_empty_config() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dircolors_empty_config() -> Result<(), Box<dyn std::error::Error>> {
+    // 创建空配置文件
+    let config_file = NamedTempFile::new()?;
+    let config_path = config_file.path().to_string_lossy();
+    
+    let output = run_dircolors_command(&[&config_path])?;
+    
+    // 空配置文件应该产生空的LS_COLORS
+    assert!(output.contains("export LS_COLORS=''") || output.contains("LS_COLORS=''"));
+    
+    Ok(())
+}
 
 // 测试无效配置文件内容
 #[test]
