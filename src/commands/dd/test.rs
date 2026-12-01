@@ -45,7 +45,39 @@ fn test_parse_size_with_suffix() -> Result<(), Box<dyn Error>> {
 
 // 测试基本的文件复制功能
 #[test]
-fn test_dd_basic_copy() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_dd_basic_copy() -> Result<(), Box<dyn Error>> {
+    // 创建输入文件
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "Hello, World!")?;
+    
+    // 创建输出文件
+    let output_file = NamedTempFile::new()?;
+    
+    let args = DdArgs {
+        bs: None,
+        count: None,
+        ibs: None,
+        if_: None,  // 不使用这个字段
+        obs: None,
+        of: None,   // 不使用这个字段
+        seek: None,
+        skip: None,
+        operands: vec![
+            format!("if={}", input_file.path().to_string_lossy()),
+            format!("of={}", output_file.path().to_string_lossy()),
+        ],
+    };
+    
+    // 执行dd命令
+    let result = DdCommand::execute(args);
+    assert!(result.is_ok());
+    
+    // 验证输出文件内容
+    let output_content = std::fs::read_to_string(output_file.path())?;
+    assert_eq!(output_content, "Hello, World!\n");
+    
+    Ok(())
+}
 
 // 测试带块大小参数的文件复制
 #[test]
