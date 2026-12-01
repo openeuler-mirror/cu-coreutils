@@ -20,7 +20,18 @@ fn run_dirname_command(args: &[&str]) -> Result<String, Box<dyn std::error::Erro
 
 // 测试基本路径处理
 #[test]
-fn test_dirname_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["/usr/bin/ls"])?;
+    assert_eq!(output.trim(), "/usr/bin");
+    
+    let output = run_dirname_command(&["/home/user/file.txt"])?;
+    assert_eq!(output.trim(), "/home/user");
+    
+    let output = run_dirname_command(&["relative/path/file"])?;
+    assert_eq!(output.trim(), "relative/path");
+    
+    Ok(())
+}
 
 // 测试多个路径参数
 #[test]
