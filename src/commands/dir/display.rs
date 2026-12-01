@@ -73,4 +73,26 @@ fn display_long_format(path: &Path, args: &DirArgs) -> Result<(), Box<dyn std::e
     Ok(())
 }
 
-pub fn sort_entries(entries: &mut [std::fs::DirEntry], args: &DirArgs) { todo!() }
+pub fn sort_entries(entries: &mut [std::fs::DirEntry], args: &DirArgs) {
+    entries.sort_by(|a, b| {
+        if args.time {
+            a.metadata().unwrap().modified().unwrap()
+                .cmp(&b.metadata().unwrap().modified().unwrap())
+        } else if args.size {
+            let a_size = a.metadata().unwrap().len();
+            let b_size = b.metadata().unwrap().len();
+            b_size.cmp(&a_size)  // 大的在前
+        } else if args.sort_extension {
+            // 修复：使用 let 绑定扩展生命周期
+            let a_ext = a.path().extension().map(|s| s.to_os_string()).unwrap_or_default();
+            let b_ext = b.path().extension().map(|s| s.to_os_string()).unwrap_or_default();
+            a_ext.cmp(&b_ext)
+        } else {
+            a.file_name().cmp(&b.file_name())
+        }
+    });
+    
+    if args.reverse {
+        entries.reverse();
+    }
+}
