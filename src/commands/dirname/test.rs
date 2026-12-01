@@ -89,7 +89,18 @@ fn test_dirname_edge_cases() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试相对路径
 #[test]
-fn test_dirname_relative_paths() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dirname_relative_paths() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_dirname_command(&["../parent/file.txt"])?;
+    assert_eq!(output.trim(), "../parent");
+    
+    let output = run_dirname_command(&["../../grandparent/file.txt"])?;
+    assert_eq!(output.trim(), "../../grandparent");
+    
+    let output = run_dirname_command(&["./current/file.txt"])?;
+    assert_eq!(output.trim(), "./current");
+    
+    Ok(())
+}
 
 // 测试文件名只有一层
 #[test]
