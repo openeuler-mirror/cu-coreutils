@@ -127,7 +127,30 @@ fn process_fields_line(
     args: &CutArgs,
     delimiter: char,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let fields: Vec<&str> = line.split(delimiter).collect();
+    
+    if fields.len() == 1 && args.only_delimited {
+        return Ok(());
+    }
+    
+    let ranges = parse_range_list(args.fields.as_ref().unwrap(), fields.len())?;
+    let mut first = true;
+    
+    for range in ranges {
+        for i in range.clone() {
+            if i > 0 && i <= fields.len() {
+                if !first {
+                    write!(output, "{}", delimiter)?;
+                }
+                write!(output, "{}", fields[i - 1])?;
+                first = false;
+            }
+        }
+    }
+    
+    Ok(())
+}
 
 fn process_chars_line(
     line: &str,
