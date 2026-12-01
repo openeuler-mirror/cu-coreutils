@@ -43,7 +43,43 @@ fn test_csplit_basic_regex() -> Result<(), Box<dyn Error>> {
 
 // 测试行号分割功能
 #[test]
-fn test_csplit_line_number() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_csplit_line_number() -> Result<(), Box<dyn Error>> {
+    // 创建输入文件
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "line1\nline2\nline3\nline4\nline5")?;
+    
+    let args = CsplitArgs {
+        file: input_file.path().to_string_lossy().to_string(),
+        rules: vec!["3".to_string()], // 在第3行分割
+        prefix: "test".to_string(),
+        digits: 1,
+        silent: false,
+        keep: false,      // 添加缺失的字段
+        elide_empty: false, // 添加缺失的字段
+    };
+    
+    // 执行csplit命令
+    CsplitCommand::execute(args)?;
+    
+    // 验证输出文件
+    let file1 = "test0";
+    let file2 = "test1";
+    
+    assert!(Path::new(file1).exists());
+    assert!(Path::new(file2).exists());
+    
+    let content1 = fs::read_to_string(file1)?;
+    let content2 = fs::read_to_string(file2)?;
+    
+    assert_eq!(content1, "line1\nline2\n");
+    assert_eq!(content2, "line3\nline4\nline5\n");
+    
+    // 清理生成的文件
+    fs::remove_file(file1)?;
+    fs::remove_file(file2)?;
+    
+    Ok(())
+}
 
 
 // 测试静默模式
