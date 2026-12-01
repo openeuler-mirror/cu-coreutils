@@ -56,7 +56,15 @@ impl Command for DfCommand {
 }
 
 /// 打印表头
-fn print_header(args: &DfArgs) { todo!() }
+fn print_header(args: &DfArgs) {
+    if args.print_type {
+        println!("{:<20} {:<10} {:<10} {:<10} {:<10} {:<5} {:<}", 
+            "Filesystem", "Type", "1K-blocks", "Used", "Avail", "Use%", "Mounted on");
+    } else {
+        println!("{:<20} {:<10} {:<10} {:<10} {:<5} {:<}", 
+            "Filesystem", "1K-blocks", "Used", "Avail", "Use%", "Mounted on");
+    }
+}
 
 /// 打印可访问挂载点的信息
 fn print_mount_info(
