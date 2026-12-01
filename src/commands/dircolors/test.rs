@@ -1,0 +1,35 @@
+// src/commands/dircolors/test.rs
+use std::process::Command;
+use tempfile::NamedTempFile;
+use std::io::Write;
+
+// 辅助函数：运行 dircolors 命令并捕获输出
+fn run_dircolors_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试打印默认数据库
+#[test]
+fn test_dircolors_print_database() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试Bourne shell输出格式
+#[test]
+fn test_dircolors_bourne_shell() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试默认输出格式
+#[test]
+fn test_dircolors_default_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试使用自定义配置文件
+#[test]
+fn test_dircolors_custom_config() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试同时使用配置文件和Bourne shell选项
+#[test]
+fn test_dircolors_config_with_bourne_shell() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试空配置文件
+#[test]
+fn test_dircolors_empty_config() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试无效配置文件内容
+#[test]
+fn test_dircolors_invalid_config() -> Result<(), Box<dyn std::error::Error>> { todo!() }
