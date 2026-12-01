@@ -105,7 +105,19 @@ fn test_format_priority() -> Result<(), Box<dyn Error>> {
 
 // 测试自定义格式优先于标准格式
 #[test]
-fn test_custom_format_priority() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_custom_format_priority() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: true,
+        iso8601: true,
+        set: None,
+        format: Some("%Y".to_string()),  // 自定义格式应该优先
+    };
+    
+    let result = display_date(&args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试空命令执行（无设置操作）
 #[test]
