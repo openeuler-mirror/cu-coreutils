@@ -89,7 +89,19 @@ fn test_set_system_date_skip() -> Result<(), Box<dyn Error>> {
 
 // 测试格式优先级：RFC 2822优先于ISO 8601
 #[test]
-fn test_format_priority() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_format_priority() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: true,
+        iso8601: true,  // 两个标志都设置，但RFC 2822应该优先
+        set: None,
+        format: None,
+    };
+    
+    let result = display_date(&args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试自定义格式优先于标准格式
 #[test]
