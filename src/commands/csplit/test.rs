@@ -6,7 +6,40 @@ use std::path::Path;
 
 // 测试基本正则分割功能
 #[test]
-fn test_csplit_basic_regex() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_csplit_basic_regex() -> Result<(), Box<dyn Error>> {
+    // 创建输入文件
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "apple\n===SEPARATOR===\nbanana\n===SEPARATOR===\ncherry")?;
+    
+    let args = CsplitArgs {
+        file: input_file.path().to_string_lossy().to_string(),
+        rules: vec!["/===SEPARATOR===/".to_string()],
+        prefix: "xx".to_string(),
+        digits: 2,
+        silent: false,
+        keep: false,      // 添加缺失的字段
+        elide_empty: false, // 添加缺失的字段
+    };
+    
+    // 执行csplit命令
+    CsplitCommand::execute(args)?;
+    
+    // 验证输出文件
+    let file1 = "xx00";
+    let file2 = "xx01";
+    let file3 = "xx02";
+    
+    assert!(Path::new(file1).exists());
+    assert!(Path::new(file2).exists());
+    assert!(Path::new(file3).exists());
+    
+    // 清理生成的文件
+    fs::remove_file(file1)?;
+    fs::remove_file(file2)?;
+    fs::remove_file(file3)?;
+    
+    Ok(())
+}
 
 // 测试行号分割功能
 #[test]
