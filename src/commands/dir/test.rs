@@ -59,7 +59,27 @@ fn run_dir_command(args: &DirArgs) -> Result<String, Box<dyn std::error::Error>>
 }
 
 // 测试辅助函数：创建临时目录结构
-fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> { todo!() }
+fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    
+    // 创建文件
+    let mut file1 = File::create(temp_dir.path().join("test1.txt"))?;
+    writeln!(file1, "Hello World")?;
+    
+    let mut file2 = File::create(temp_dir.path().join("test2.rs"))?;
+    writeln!(file2, "fn main() {{}}")?;
+    
+    // 创建子目录
+    fs::create_dir(temp_dir.path().join("subdir"))?;
+    let mut file3 = File::create(temp_dir.path().join("subdir/file3.txt"))?;
+    writeln!(file3, "Subdirectory file")?;
+    
+    // 创建隐藏文件
+    let mut hidden_file = File::create(temp_dir.path().join(".hidden"))?;
+    writeln!(hidden_file, "Hidden content")?;
+    
+    Ok(temp_dir)
+}
 
 // 测试基本目录列表功能
 #[test]
