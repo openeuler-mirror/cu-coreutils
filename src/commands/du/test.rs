@@ -63,7 +63,18 @@ fn test_du_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试人类可读格式
 #[test]
-fn test_du_human_readable() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_human_readable() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&["-H", &path])?;
+    
+    // 验证输出包含人类可读的单位
+    assert!(output.contains("K") || output.contains("M") || output.contains("B"));
+    assert!(output.contains(&*path)); // 使用 &* 将 Cow 转换为 &str
+    
+    Ok(())
+}
 
 // 测试汇总模式
 #[test]
