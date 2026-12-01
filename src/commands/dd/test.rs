@@ -1,0 +1,36 @@
+// src/commands/dd/test.rs
+use super::*;
+use std::io::Write;
+use tempfile::NamedTempFile;
+
+// 测试解析dd操作数
+#[test]
+fn test_parse_dd_operands() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试解析无效的操作数格式
+#[test]
+fn test_parse_invalid_operands() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试解析大小（带后缀）
+#[test]
+fn test_parse_size_with_suffix() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试基本的文件复制功能
+#[test]
+fn test_dd_basic_copy() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试带块大小参数的文件复制
+#[test]
+fn test_dd_with_bs() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试使用结构体字段参数（如果实现支持的话）
+#[test]
+fn test_dd_with_struct_fields() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试不存在的输入文件
+#[test]
+fn test_dd_nonexistent_input_file() -> Result<(), Box<dyn Error>> { todo!() }
+
+// 测试缺少必需参数
+#[test]
+fn test_dd_missing_required_params() -> Result<(), Box<dyn Error>> { todo!() }
