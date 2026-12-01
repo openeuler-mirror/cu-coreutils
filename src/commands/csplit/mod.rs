@@ -62,7 +62,72 @@ fn split_file(
     input: &mut BufferedInput,
     rules: &[SplitRule],
     args: &CsplitArgs,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    // 读取所有行
+    let mut lines = Vec::new();
+    let mut buf = String::new();
+    while input.read_line(&mut buf)? > 0 {
+        lines.push(buf.clone());
+        buf.clear();
+    }
+    // 计算所有分割点（行号或正则匹配行）
+    let mut split_indices = Vec::new();
+    let mut current = 0;
+    
+    for (ri, rule) in rules.iter().enumerate() {
+        match rule {
+            SplitRule::LineNumber(n) => {
+                let idx = (*n).saturating_sub(1) as usize;
+                split_indices.push(idx);
+                current = idx;
+            }
+            SplitRule::Include(re) => {
+                let mut found = false;
+                // 从 current 位置开始搜索（包含 current）
+                for (i, line) in lines.iter().enumerate().skip(current) {
+                    if re.is_match(line) {
+                        split_indices.push(i);
+                        current = i + 1;  // 下次搜索从匹配行的下一行开始
+                        found = true;
+                        continue;
+                    }
+                }
+                if !found {
+                    return Err("csplit: pattern not found".into());
+                }
+            }
+            _ => {
+                println!("规则 {}: 未实现类型 {:?}", ri, rule);
+            }
+        }
+    }
+    
+    split_indices.push(lines.len()); // 最后一个分割点
+
+    // 按分割点写入文件
+    let mut start = 0;
+    let mut output_stats = vec![];
+    for (i, &end) in split_indices.iter().enumerate() {
+        let filename = get_output_path(&args.prefix, i as u32, args.digits);
+        let mut file = File::create(&filename)?;
+        let mut size = 0;
+        for line in &lines[start..end] {
+            file.write_all(line.as_bytes())?;
+            size += line.len();
+        }
+        output_stats.push((filename.clone(), size));
+        start = end;
+    }
+
+    // 输出统计信息
+    if !args.silent {
+        for (filename, size) in output_stats {
+            println!("{} {}", size, filename);
+        }
+    }
+
+    Ok(())
+}
 
 
 /// 获取输出路径（带数字格式化）
