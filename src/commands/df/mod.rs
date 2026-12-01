@@ -11,7 +11,48 @@ pub struct DfCommand;
 impl Command for DfCommand {
     type Args = DfArgs;
     
-    fn execute(mut args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(mut args: Self::Args) -> Result<(), Box<dyn Error>> {
+        // 确保-H选项也能触发人类可读格式
+        if args.human_readable_alias {
+            args.human = true;
+        }
+        // 获取挂载点列表
+        let mounts = if args.files.is_empty() {
+            mount::get_mounts(args.all)?
+        } else {
+            // 如果指定了文件/设备，只显示相关的挂载点
+            args.files.iter()
+                .filter_map(|f| mount::get_mount_for_path(Path::new(f)).ok())
+                .collect()
+        };
+        
+        // 打印表头
+        print_header(&args);
+        
+        // 处理每个挂载点
+        for m in mounts {
+            // 排除指定类型的文件系统
+            if let Some(exclude) = &args.exclude_type {
+                if m.fs_type == *exclude {
+                    continue;
+                }
+            }
+            
+            match usage::get_filesystem_usage(Path::new(&m.mount_point)) {
+                Ok(usage) => {
+                    // 正常显示可访问的文件系统
+                    print_mount_info(&m, &usage, &args);
+                },
+                Err(_) if args.all => {
+                    // -a 模式下显示无法访问的文件系统
+                    print_unaccessible_mount(&m, &args);
+                },
+                Err(_) => continue,
+            }
+        }
+        
+        Ok(())
+    }
 }
 
 /// 打印表头
