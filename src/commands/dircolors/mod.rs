@@ -32,7 +32,26 @@ impl Command for DircolorsCommand {
 }
 
 /// 查找并读取配置文件
-fn find_and_read_config() -> Result<String, Box<dyn Error>> { todo!() }
+fn find_and_read_config() -> Result<String, Box<dyn Error>> {
+    // 1. 检查 ~/.dircolors
+    if let Some(home) = dirs::home_dir() {
+        let user_config = home.join(".dircolors");
+        if user_config.exists() {
+            return Ok(fs::read_to_string(user_config)?);
+        }
+    }
+
+    // 2. 检查系统配置
+    let system_configs = ["/etc/DIR_COLORS", "/etc/dircolors"];
+    for path in system_configs.iter().map(PathBuf::from) {
+        if path.exists() {
+            return Ok(fs::read_to_string(path)?);
+        }
+    }
+
+    // 3. 使用内置默认值
+    Ok(DEFAULT_CONFIG.to_string())
+}
 
 /// 读取指定配置文件
 fn read_config_file(path: &str) -> Result<String, Box<dyn Error>> { todo!() }
