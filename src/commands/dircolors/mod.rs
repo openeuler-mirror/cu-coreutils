@@ -77,7 +77,18 @@ fn parse_config(config: &str) -> HashMap<String, String> {
 }
 
 /// 打印适合shell eval的输出
-fn print_shell_export(colors: &HashMap<String, String>, bourne_shell: bool) { todo!() }
+fn print_shell_export(colors: &HashMap<String, String>, bourne_shell: bool) {
+    let ls_colors = colors.iter()
+        .map(|(k, v)| format!("{}={}", k, v))
+        .collect::<Vec<_>>()
+        .join(":");
+    
+    if bourne_shell {
+        println!("LS_COLORS='{}'; export LS_COLORS", ls_colors);
+    } else {
+        println!("export LS_COLORS='{}'", ls_colors);
+    }
+}
 
 /// 打印默认数据库
 fn print_default_database() { todo!() }
