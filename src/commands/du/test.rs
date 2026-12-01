@@ -5,7 +5,21 @@ use std::fs::{self, File};
 use std::io::Write;
 
 // 辅助函数：运行 du 命令并捕获输出
-fn run_du_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_du_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
+    // 运行命令并捕获输出
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("du")
+        .args(args)
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    // 读取输出内容
+    let result = String::from_utf8(output.stdout)?;
+    Ok(result)
+}
 
 // 测试辅助函数：创建测试目录结构
 fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> { todo!() }
