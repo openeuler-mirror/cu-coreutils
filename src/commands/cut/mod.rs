@@ -77,7 +77,50 @@ fn process_input<R: BufRead>(
     args: &CutArgs,
     delimiter: char,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let line_terminator = if args.zero_terminated { b'\0' } else { b'\n' };
+    
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let bytes_read = input.read_until(line_terminator, &mut line)?;
+        if bytes_read == 0 {
+            break;
+        }
+        
+        // Remove terminator (we'll add it back later)
+        let terminator_len = if line.ends_with(&[line_terminator]) { 1 } else { 0 };
+        let line_len = line.len() - terminator_len;
+        let line_str = match std::str::from_utf8(&line[..line_len]) {
+            Ok(s) => s,
+            Err(_) => {
+                // Handle non-UTF8 input for byte mode
+                if args.bytes.is_some() {
+                    process_byte_line(&line[..line_len], args, output)?;
+                    if terminator_len > 0 {
+                        output.write_all(&[line_terminator])?;
+                    }
+                    continue;
+                }
+                return Err("cut: invalid UTF-8 data".into());
+            }
+        };
+        
+        if args.fields.is_some() {
+            process_fields_line(line_str, args, delimiter, output)?;
+        } else if args.chars.is_some() {
+            process_chars_line(line_str, args, output)?;
+        } else if args.bytes.is_some() {
+            process_bytes_line(line_str, args, output)?;
+        }
+        
+        if terminator_len > 0 {
+            output.write_all(&[line_terminator])?;
+        }
+    }
+    
+    Ok(())
+}
 
 fn process_fields_line(
     line: &str,
