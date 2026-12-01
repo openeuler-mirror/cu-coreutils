@@ -3,7 +3,22 @@ use super::*;
 
 // 测试df命令基本执行（不panic）
 #[test]
-fn test_df_basic_execution() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_basic_execution() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: false,
+        human: false,
+        human_readable_alias: false,
+        print_type: false,
+        exclude_type: None,
+        files: vec![],
+    };
+    
+    // 主要测试命令不会panic，能够正常执行
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试带-all参数的执行
 #[test]
