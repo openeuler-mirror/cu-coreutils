@@ -83,7 +83,34 @@ fn create_test_directory() -> Result<TempDir, Box<dyn std::error::Error>> {
 
 // 测试基本目录列表功能
 #[test]
-fn test_dir_basic_listing() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_dir_basic_listing() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    
+    let args = DirArgs {
+        path: temp_dir.path().to_string_lossy().to_string(),
+        all: false,
+        long: false,
+        time: false,
+        reverse: false,
+        directory: false,
+        recursive: false,
+        human_readable: false,
+        inode: false,
+        size: false,
+        sort_extension: false,
+    };
+    
+    let output = run_dir_command(&args)?;
+    
+    // 验证输出包含预期的文件
+    assert!(output.contains("test1.txt"));
+    assert!(output.contains("test2.rs"));
+    assert!(output.contains("subdir"));
+    // 验证不包含隐藏文件
+    assert!(!output.contains(".hidden"));
+    
+    Ok(())
+}
 
 // 测试显示所有文件（包括隐藏文件）
 #[test]
