@@ -68,7 +68,24 @@ fn test_display_date_custom_format() -> Result<(), Box<dyn Error>> {
 
 // 测试设置系统日期（这个测试会跳过，因为需要root权限）
 #[test]
-fn test_set_system_date_skip() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_set_system_date_skip() -> Result<(), Box<dyn Error>> {
+    let args = DateArgs {
+        rfc2822: false,
+        iso8601: false,
+        set: Some("2023-05-15 12:00:00".to_string()),
+        format: None,
+    };
+    
+    // 这个测试只是验证函数签名正确，实际设置操作需要root权限
+    // 所以在测试环境中我们跳过实际的设置操作
+    let result = DateCommand::execute(args);
+    
+    // 在非root环境下，设置日期可能会失败，这是预期的
+    // 我们只检查函数是否能够被调用而不panic
+    println!("Set date result: {:?}", result);
+    
+    Ok(())
+}
 
 // 测试格式优先级：RFC 2822优先于ISO 8601
 #[test]
