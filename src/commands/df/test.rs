@@ -115,7 +115,21 @@ fn test_df_with_specific_files() -> Result<(), Box<dyn Error>> {
 
 // 测试组合参数
 #[test]
-fn test_df_with_combined_args() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_df_with_combined_args() -> Result<(), Box<dyn Error>> {
+    let args = DfArgs {
+        all: true,
+        human: true,
+        human_readable_alias: false,
+        print_type: true,
+        exclude_type: Some("proc".to_string()),
+        files: vec![],
+    };
+    
+    let result = DfCommand::execute(args);
+    assert!(result.is_ok());
+    
+    Ok(())
+}
 
 // 测试不存在的路径（应该gracefully处理）
 #[test]
