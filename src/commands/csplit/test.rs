@@ -118,7 +118,37 @@ fn test_csplit_silent_mode() -> Result<(), Box<dyn Error>> {
 
 // 测试数字位数格式化
 #[test]
-fn test_csplit_digits_formatting() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_csplit_digits_formatting() -> Result<(), Box<dyn Error>> {
+    // 创建输入文件
+    let mut input_file = NamedTempFile::new()?;
+    writeln!(input_file, "first\nsecond\nthird")?;
+    
+    let args = CsplitArgs {
+        file: input_file.path().to_string_lossy().to_string(),
+        rules: vec!["2".to_string()], // 在第2行分割
+        prefix: "fmt".to_string(),
+        digits: 3, // 3位数字
+        silent: false,
+        keep: false,      // 添加缺失的字段
+        elide_empty: false, // 添加缺失的字段
+    };
+    
+    // 执行csplit命令
+    CsplitCommand::execute(args)?;
+    
+    // 验证输出文件名格式
+    let file1 = "fmt000";
+    let file2 = "fmt001";
+    
+    assert!(Path::new(file1).exists());
+    assert!(Path::new(file2).exists());
+    
+    // 清理生成的文件
+    fs::remove_file(file1)?;
+    fs::remove_file(file2)?;
+    
+    Ok(())
+}
 
 // 测试keep选项
 #[test]
