@@ -10,7 +10,17 @@ pub struct DateCommand;
 impl Command for DateCommand {
     type Args = DateArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if let Some(date_str) = args.set {
+            // 设置系统时间 (需要root权限)
+            set_system_date(&date_str)?;
+        } else {
+            // 显示当前时间
+            display_date(&args)?;
+        }
+        
+        Ok(())
+    }
 }
 
 fn display_date(args: &DateArgs) -> Result<(), Box<dyn Error>> { todo!() }
