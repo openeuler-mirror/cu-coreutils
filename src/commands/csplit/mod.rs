@@ -13,7 +13,17 @@ pub struct CsplitCommand;
 impl Command for CsplitCommand {
     type Args = CsplitArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        // 复用 io.rs 中的路径检查
+        if args.file != "-" && !path_exists(&args.file) {
+            return Err(format!("csplit: '{}': No such file", args.file).into());
+        }
+
+        // 复用 BufferedInput 处理输入
+        let mut input = BufferedInput::from_path_or_stdin(&args.file)?;
+        let rules = parse_rules(&args.rules)?; // ←这里改为 patterns
+        split_file(&mut input, &rules, &args)
+    }
 }
 
 // 私有辅助函数
