@@ -71,7 +71,49 @@ fn print_mount_info(
     mount: &mount::MountInfo, 
     usage: &usage::FilesystemUsage, 
     args: &DfArgs
-) { todo!() }
+) {
+    let size = if args.human {
+        utils::human_readable_size(usage.total_space())
+    } else {
+        usage.total_blocks_1k().to_string()
+    };
+    
+    let used = if args.human {
+        utils::human_readable_size(usage.used_space())
+    } else {
+        usage.used_space_1k().to_string()
+    };
+    
+    let avail = if args.human {
+        utils::human_readable_size(usage.available_space())
+    } else {
+        usage.available_blocks_1k().to_string()
+    };
+    
+    let usage_percent = usage.usage_percentage();
+    
+    // 确保使用率百分比格式化为简洁的字符串，便于awk提取
+    let usage_percent_str = format!("{:.0}%", usage_percent);
+    
+    if args.print_type {
+        println!("{:<20} {:<10} {:<10} {:<10} {:<10} {:<5} {:<}", 
+            mount.device,
+            mount.fs_type,
+            size,
+            used,
+            avail,
+            usage_percent_str,
+            mount.mount_point);
+    } else {
+        println!("{:<20} {:<10} {:<10} {:<10} {:<5} {:<}", 
+            mount.device,
+            size,
+            used,
+            avail,
+            usage_percent_str,
+            mount.mount_point);
+    }
+}
 
 /// 打印无法访问的挂载点信息
 fn print_unaccessible_mount(mount: &mount::MountInfo, args: &DfArgs) { todo!() }
