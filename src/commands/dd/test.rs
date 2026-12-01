@@ -23,7 +23,14 @@ fn test_parse_dd_operands() -> Result<(), Box<dyn Error>> {
 
 // 测试解析无效的操作数格式
 #[test]
-fn test_parse_invalid_operands() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_parse_invalid_operands() -> Result<(), Box<dyn Error>> {
+    let operands = vec!["invalid_format".to_string()];
+    
+    let result = parse_dd_operands(&operands);
+    assert!(result.is_err());
+    
+    Ok(())
+}
 
 // 测试解析大小（带后缀）
 #[test]
