@@ -67,7 +67,33 @@ fn test_cp_to_directory() -> Result<(), Box<dyn Error>> {
 
 // 测试强制覆盖
 #[test]
-fn test_cp_force_overwrite() -> Result<(), Box<dyn Error>> { todo!() }
+fn test_cp_force_overwrite() -> Result<(), Box<dyn Error>> {
+    // 创建源文件
+    let mut source_file = NamedTempFile::new()?;
+    writeln!(source_file, "new content")?;
+    
+    // 创建已存在的目标文件
+    let mut dest_file = NamedTempFile::new()?;
+    writeln!(dest_file, "old content")?;
+    
+    let args = CpArgs {
+        sources: vec![source_file.path().to_string_lossy().to_string()],
+        destination: dest_file.path().to_string_lossy().to_string(),
+        interactive: false,
+        force: true,  // 启用强制覆盖
+        recursive: false,
+        preserve: false,
+    };
+    
+    // 执行复制命令
+    CpCommand::execute(args)?;
+    
+    // 验证文件内容已被覆盖
+    let content = fs::read_to_string(dest_file.path())?;
+    assert_eq!(content.trim(), "new content");
+    
+    Ok(())
+}
 
 // 测试复制多个文件到目录
 #[test]
