@@ -45,7 +45,17 @@ fn test_env_ignore_environment() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试取消设置环境变量
 #[test]
-fn test_env_unset_variables() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_unset_variables() -> Result<(), Box<dyn std::error::Error>> {
+    // 先设置一个测试环境变量
+    env::set_var("TEST_ENV_VAR", "test_value");
+    
+    let output = run_env_command(&["-u", "TEST_ENV_VAR"])?;
+    
+    // 测试变量应该不存在于输出中
+    assert!(!output.contains("TEST_ENV_VAR="));
+    
+    Ok(())
+}
 
 // 测试取消设置多个环境变量
 #[test]
