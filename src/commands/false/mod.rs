@@ -12,7 +12,9 @@ pub struct FalseCommand;
 impl Command for FalseCommand {
     type Args = FalseArgs;
 
-    fn execute(_: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(_: Self::Args) -> Result<(), Box<dyn Error>> {
+        Err("".into()) // 返回非零状态码)
+    }
 }
 
 #[cfg(test)]
