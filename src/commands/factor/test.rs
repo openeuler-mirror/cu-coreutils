@@ -42,4 +42,9 @@ fn test_factor_multiple_inputs() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试包含1的情况
 #[test]
-fn test_factor_with_one() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_factor_with_one() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_factor_command(&["1"])?;
+    assert_eq!(output, "1: 1\n");
+    
+    Ok(())
+}
