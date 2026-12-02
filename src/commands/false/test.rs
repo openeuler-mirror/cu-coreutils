@@ -1,0 +1,17 @@
+// src/commands/false/test.rs
+use std::process::Command;
+
+// 辅助函数：运行 false 命令并检查退出码
+fn run_false_command() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> { todo!() }
+
+// 测试false命令总是返回非零退出码
+#[test]
+fn test_false_returns_non_zero() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试false命令没有输出
+#[test]
+fn test_false_no_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试false命令的退出码具体值
+#[test]
+fn test_false_exit_code() -> Result<(), Box<dyn std::error::Error>> { todo!() }
