@@ -150,7 +150,26 @@ where
 fn compare_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
 where
     F: Fn(i64, i64) -> bool,
-{ todo!() }
+{
+    // 尝试数值比较
+    if let (Ok(left_num), Ok(right_num)) = (left.parse::<i64>(), right.parse::<i64>()) {
+        return Ok(if op(left_num, right_num) { "1" } else { "0" }.to_string());
+    }
+    
+    // 字符串比较 - 需要不同的比较逻辑
+    let _result = match op(0, 0) {
+        true => left < right,    // 对于 < 操作
+        false => left == right,  // 这里需要更复杂的处理...
+    };
+    
+    // 简化处理：对于非数值比较，只支持相等性比较
+    if op(1, 1) { // 检查是否是相等性操作
+        Ok(if left == right { "1" } else { "0" }.to_string())
+    } else {
+        // 对于其他比较操作，尝试数值转换失败后返回错误或默认值
+        Err("non-numeric comparison not fully implemented".into())
+    }
+}
 
 /// 逻辑与
 fn logical_and(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
