@@ -102,4 +102,29 @@ fn test_expr_errors() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试退出码
 #[test]
-fn test_expr_exit_codes() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_exit_codes() -> Result<(), Box<dyn std::error::Error>> {
+    // 真值应该返回0
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(&["1", "=", "1"])
+        .output()?;
+    assert!(output.status.success());
+    
+    // 假值应该返回1
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(&["1", "=", "0"])
+        .output()?;
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(1));
+    
+    // 错误应该返回2
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(&["2", "+"])
+        .output()?;
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(2));
+    
+    Ok(())
+}
