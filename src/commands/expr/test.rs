@@ -70,7 +70,15 @@ fn test_expr_logical() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试复杂表达式
 #[test]
-fn test_expr_complex() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_complex() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_expr_command(&["2", "+", "3", "*", "4"])?;
+    assert_eq!(output.trim(), "14"); // 2 + (3 * 4) = 14
+    
+    let output = run_expr_command(&["10", "-", "2", "*", "3"])?;
+    assert_eq!(output.trim(), "4"); // 10 - (2 * 3) = 4
+    
+    Ok(())
+}
 
 // 测试错误情况
 #[test]
