@@ -21,7 +21,15 @@ fn run_env_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> 
 
 // 测试基本环境变量显示
 #[test]
-fn test_env_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_env_command(&[])?;
+    
+    // 应该包含一些常见的环境变量
+    assert!(output.contains("PATH=") || output.contains("HOME=") || output.contains("USER="));
+    assert!(output.contains('=')); // 应该包含等号分隔符
+    
+    Ok(())
+}
 
 // 测试清空环境
 #[test]
