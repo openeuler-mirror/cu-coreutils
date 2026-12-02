@@ -111,7 +111,15 @@ fn test_echo_hyphen_text() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试空输入
 #[test]
-fn test_echo_empty() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_empty() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&[""])?;
+    assert_eq!(output, "\n");
+    
+    let output = run_echo_command(&["-n", ""])?;
+    assert_eq!(output, "");
+    
+    Ok(())
+}
 
 // 测试多个空格处理
 #[test]
