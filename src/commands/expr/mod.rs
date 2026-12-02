@@ -100,7 +100,40 @@ fn evaluate_operations(tokens: &[String], operators: &[&str]) -> Result<Vec<Stri
 }
 
 /// 应用运算符
-fn apply_operator(left: &str, op: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+fn apply_operator(left: &str, op: &str, right: &str) -> Result<String, Box<dyn Error>> {
+    match op {
+        // 算术运算
+        "+" => arithmetic_op(left, right, |a, b| Ok(a + b)),
+        "-" => arithmetic_op(left, right, |a, b| Ok(a - b)),
+        "*" => arithmetic_op(left, right, |a, b| Ok(a * b)),
+        "/" => arithmetic_op(left, right, |a, b| {
+            if b == 0 {
+                return Err("division by zero".into());
+            }
+            Ok(a / b)
+        }),
+        "%" => arithmetic_op(left, right, |a, b| {
+            if b == 0 {
+                return Err("division by zero".into());
+            }
+            Ok(a % b)
+        }),
+        
+        // 比较运算
+        "<" => compare_op(left, right, |a, b| a < b),
+        "<=" => compare_op(left, right, |a, b| a <= b),
+        "=" => compare_op(left, right, |a, b| a == b),
+        "!=" => compare_op(left, right, |a, b| a != b),
+        ">=" => compare_op(left, right, |a, b| a >= b),
+        ">" => compare_op(left, right, |a, b| a > b),
+        
+        // 逻辑运算
+        "&" => logical_and(left, right),
+        "|" => logical_or(left, right),
+        
+        _ => Err(format!("unknown operator: {}", op).into()),
+    }
+}
 
 /// 算术运算
 fn arithmetic_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
