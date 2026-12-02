@@ -172,7 +172,16 @@ where
 }
 
 /// 逻辑与
-fn logical_and(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+fn logical_and(left: &str, right: &str) -> Result<String, Box<dyn Error>> {
+    let left_truthy = is_truthy(left);
+    let right_truthy = is_truthy(right);
+    
+    if left_truthy && right_truthy {
+        Ok(left.to_string())
+    } else {
+        Ok("0".to_string())
+    }
+}
 
 /// 逻辑或
 fn logical_or(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
