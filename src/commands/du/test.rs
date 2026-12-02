@@ -183,4 +183,17 @@ fn test_du_empty_directory() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试文件而不是目录
 #[test]
-fn test_du_single_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_single_file() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let file_path = temp_dir.path().join("file1.txt");
+    let file_path_str = file_path.to_string_lossy();
+    
+    let output = run_du_command(&[&*file_path_str])?; // 使用 &* 转换
+    
+    // 单个文件应该有一行输出
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert_eq!(lines.len(), 1);
+    assert!(output.contains("file1.txt"));
+    
+    Ok(())
+}
