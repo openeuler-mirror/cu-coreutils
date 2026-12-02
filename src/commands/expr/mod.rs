@@ -1,0 +1,67 @@
+// mod.rs
+mod args;
+pub use args::ExprArgs;
+use utilslib::command::Command;
+use std::error::Error;
+use std::process;
+
+pub struct ExprCommand;
+
+impl Command for ExprCommand {
+    type Args = ExprArgs;
+    
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+}
+
+/// 评估表达式
+fn evaluate_expression(tokens: &[String]) -> Result<String, Box<dyn Error>> { todo!() }
+
+/// 按运算符优先级评估表达式
+fn evaluate_with_precedence(tokens: &[String]) -> Result<String, Box<dyn Error>> { todo!() }
+
+/// 处理特定运算符的运算
+fn evaluate_operations(tokens: &[String], operators: &[&str]) -> Result<Vec<String>, Box<dyn Error>> { todo!() }
+
+/// 应用运算符
+fn apply_operator(left: &str, op: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+
+/// 算术运算
+fn arithmetic_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
+where
+    F: Fn(i64, i64) -> Result<i64, Box<dyn Error>>,
+{ todo!() }
+
+/// 比较运算
+fn compare_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
+where
+    F: Fn(i64, i64) -> bool,
+{ todo!() }
+
+/// 逻辑与
+fn logical_and(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+
+/// 逻辑或
+fn logical_or(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+
+/// 检查值是否为真（非0且非空）
+fn is_truthy(value: &str) -> bool { todo!() }
+
+/// 查找匹配的括号（简化版）
+fn find_matching_paren(tokens: &[String]) -> Option<usize> { todo!() }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_arithmetic() { todo!() }
+
+    #[test]
+    fn test_comparison() { todo!() }
+
+    #[test]
+    fn test_logical() { todo!() }
+}
+
+#[cfg(test)]
+mod test;
