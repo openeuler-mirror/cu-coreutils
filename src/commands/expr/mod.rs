@@ -139,7 +139,12 @@ fn apply_operator(left: &str, op: &str, right: &str) -> Result<String, Box<dyn E
 fn arithmetic_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
 where
     F: Fn(i64, i64) -> Result<i64, Box<dyn Error>>,
-{ todo!() }
+{
+    let left_num: i64 = left.parse()?;
+    let right_num: i64 = right.parse()?;
+    let result = op(left_num, right_num)?;
+    Ok(result.to_string())
+}
 
 /// 比较运算
 fn compare_op<F>(left: &str, right: &str, op: F) -> Result<String, Box<dyn Error>>
