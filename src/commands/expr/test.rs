@@ -34,7 +34,21 @@ fn test_expr_arithmetic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试比较运算
 #[test]
-fn test_expr_comparison() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_comparison() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_expr_command(&["5", ">", "3"])?;
+    assert_eq!(output.trim(), "1");
+    
+    let output = run_expr_command(&["3", "=", "3"])?;
+    assert_eq!(output.trim(), "1");
+    
+    let output = run_expr_command(&["2", "!=", "3"])?;
+    assert_eq!(output.trim(), "1");
+    
+    let output = run_expr_command(&["hello", "=", "world"])?;
+    assert_eq!(output.trim(), "0");
+    
+    Ok(())
+}
 
 // 测试逻辑运算
 #[test]
