@@ -13,7 +13,53 @@ pub struct ExpandCommand;
 impl Command for ExpandCommand {
     type Args = ExpandArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        let tab_stops = parse_tab_stops(&args.tabs)?;
+        
+        // 创建配置对象
+        let config = TextProcessingConfig {
+            tabs: tab_stops.clone(),
+            initial_only: args.initial,
+            ..TextProcessingConfig::default()
+        };
+        
+        let mut exit_status = 0;
+        let stdout = io::stdout();
+        let mut stdout = stdout.lock();
+        let mut buffer = String::new(); // 重用缓冲区
+
+        if args.files.is_empty() {
+            process_input(
+                BufferedInput::Stdin(io::BufReader::new(io::stdin())),
+                &config,
+                &mut buffer,
+                &mut stdout
+            )?;
+        } else {
+            for file in &args.files {
+                if file == "-" {
+                    process_input(
+                        BufferedInput::Stdin(io::BufReader::new(io::stdin())),
+                        &config,
+                        &mut buffer,
+                        &mut stdout
+                    )?;
+                } else if !path_exists(file) {
+                    eprintln!("expand: {}: No such file or directory", file);
+                    exit_status = 1;
+                    continue;
+                } else {
+                    let input = BufferedInput::from_path_or_stdin(file)?;
+                    process_input(input, &config, &mut buffer, &mut stdout)?;
+                }
+            }
+        }
+
+        if exit_status != 0 {
+            process::exit(exit_status);
+        }
+        Ok(())
+    }
 }
 
 /// 解析制表位设置（保持不变）
