@@ -169,7 +169,17 @@ fn test_du_default_current_dir() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试空目录
 #[test]
-fn test_du_empty_directory() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_empty_directory() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    let output = run_du_command(&[&path])?;
+    
+    // 空目录应该有一些输出（至少目录本身）
+    assert!(output.contains(&*path)); // 使用 &* 将 Cow 转换为 &str
+    
+    Ok(())
+}
 
 // 测试文件而不是目录
 #[test]
