@@ -34,7 +34,21 @@ impl Command for ExprCommand {
 }
 
 /// 评估表达式
-fn evaluate_expression(tokens: &[String]) -> Result<String, Box<dyn Error>> { todo!() }
+fn evaluate_expression(tokens: &[String]) -> Result<String, Box<dyn Error>> {
+    let mut tokens = tokens.to_vec();
+    
+    // 处理括号表达式（简化版）
+    while let Some(start) = find_matching_paren(&tokens) {
+        let sub_expr = &tokens[start + 1..tokens.len() - 1];
+        let result = evaluate_expression(sub_expr)?;
+        tokens.drain(start..tokens.len());
+        tokens.insert(start, result);
+    }
+
+    // 按优先级处理运算符
+    let result = evaluate_with_precedence(&tokens)?;
+    Ok(result)
+}
 
 /// 按运算符优先级评估表达式
 fn evaluate_with_precedence(tokens: &[String]) -> Result<String, Box<dyn Error>> { todo!() }
