@@ -96,7 +96,18 @@ fn test_echo_special_escapes() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试以连字符开头的文本
 #[test]
-fn test_echo_hyphen_text() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_hyphen_text() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["--", "-n", "test"])?;
+    assert_eq!(output, "-n test\n");
+    
+    let output = run_echo_command(&["--", "-e", "text"])?;
+    assert_eq!(output, "-e text\n");
+    
+    let output = run_echo_command(&["-n", "--", "-e", "test"])?;
+    assert_eq!(output, "-e test");
+    
+    Ok(())
+}
 
 // 测试空输入
 #[test]
