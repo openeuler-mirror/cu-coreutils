@@ -59,7 +59,15 @@ fn test_echo_escapes() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试禁用转义字符（默认行为）
 #[test]
-fn test_echo_no_escapes() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_no_escapes() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["Hello\\nWorld"])?;
+    assert_eq!(output, "Hello\\nWorld\n");
+    
+    let output = run_echo_command(&["-E", "Hello\\nWorld"])?;
+    assert_eq!(output, "Hello\\nWorld\n");
+    
+    Ok(())
+}
 
 // 测试特殊转义字符
 #[test]
