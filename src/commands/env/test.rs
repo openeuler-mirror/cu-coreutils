@@ -90,7 +90,17 @@ fn test_env_ignore_and_unset() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试执行命令
 #[test]
-fn test_env_execute_command() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_execute_command() -> Result<(), Box<dyn std::error::Error>> {
+    // 测试执行 echo 命令
+    let output = run_env_command(&["echo", "hello", "world"])?;
+    assert_eq!(output.trim(), "hello world");
+    
+    // 测试执行 pwd 命令
+    let output = run_env_command(&["pwd"])?;
+    assert!(!output.trim().is_empty());
+    
+    Ok(())
+}
 
 // 测试带环境修改的命令执行
 #[test]
