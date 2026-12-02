@@ -156,7 +156,15 @@ fn test_du_count_links() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试默认当前目录
 #[test]
-fn test_du_default_current_dir() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_default_current_dir() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_du_command(&[])?;
+    
+    // 应该输出当前目录的信息
+    assert!(output.contains("."));
+    assert!(output.contains("\t"));
+    
+    Ok(())
+}
 
 
 // 测试空目录
