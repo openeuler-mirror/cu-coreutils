@@ -51,7 +51,30 @@ fn evaluate_expression(tokens: &[String]) -> Result<String, Box<dyn Error>> {
 }
 
 /// 按运算符优先级评估表达式
-fn evaluate_with_precedence(tokens: &[String]) -> Result<String, Box<dyn Error>> { todo!() }
+fn evaluate_with_precedence(tokens: &[String]) -> Result<String, Box<dyn Error>> {
+    let mut tokens = tokens.to_vec();
+    
+    // 处理乘除取余
+    tokens = evaluate_operations(&tokens, &["*", "/", "%"])?;
+    
+    // 处理加减
+    tokens = evaluate_operations(&tokens, &["+", "-"])?;
+    
+    // 处理比较运算
+    tokens = evaluate_operations(&tokens, &["<", "<=", "=", "!=", ">=", ">"])?;
+    
+    // 处理逻辑与
+    tokens = evaluate_operations(&tokens, &["&"])?;
+    
+    // 处理逻辑或
+    tokens = evaluate_operations(&tokens, &["|"])?;
+    
+    if tokens.len() != 1 {
+        return Err("invalid expression".into());
+    }
+    
+    Ok(tokens[0].clone())
+}
 
 /// 处理特定运算符的运算
 fn evaluate_operations(tokens: &[String], operators: &[&str]) -> Result<Vec<String>, Box<dyn Error>> { todo!() }
