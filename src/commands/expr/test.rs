@@ -2,7 +2,17 @@
 use std::process::Command;
 
 // 辅助函数：运行 expr 命令并捕获输出
-fn run_expr_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_expr_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
+    // 运行命令并捕获输出
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(args)
+        .output()?;
+    
+    // 读取输出内容
+    let result = String::from_utf8(output.stdout)?;
+    Ok(result)
+}
 
 // 测试基本算术运算
 #[test]
