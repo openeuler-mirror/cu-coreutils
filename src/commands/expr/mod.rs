@@ -230,7 +230,12 @@ mod tests {
     }
 
     #[test]
-    fn test_comparison() { todo!() }
+    fn test_comparison() {
+        assert_eq!(apply_operator("2", "<", "3").unwrap(), "1");
+        assert_eq!(apply_operator("3", "<", "2").unwrap(), "0");
+        assert_eq!(apply_operator("2", "=", "2").unwrap(), "1");
+        assert_eq!(apply_operator("hello", "=", "world").unwrap(), "0");
+    }
 
     #[test]
     fn test_logical() { todo!() }
