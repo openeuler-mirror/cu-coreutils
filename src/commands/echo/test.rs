@@ -147,4 +147,12 @@ fn test_echo_mixed_options() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试转义字符在文本中间
 #[test]
-fn test_echo_escapes_in_middle() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_escapes_in_middle() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["-e", "Start\\nMiddle\\nEnd"])?;
+    assert_eq!(output, "Start\nMiddle\nEnd\n");
+    
+    let output = run_echo_command(&["-e", "Before\\tafter"])?;
+    assert_eq!(output, "Before\tafter\n");
+    
+    Ok(())
+}
