@@ -123,7 +123,15 @@ fn test_echo_empty() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个空格处理
 #[test]
-fn test_echo_multiple_spaces() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_multiple_spaces() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["Multiple  spaces   here"])?;
+    assert_eq!(output, "Multiple  spaces   here\n");
+    
+    let output = run_echo_command(&["-e", "Tab\\t\\t\\ttest"])?;
+    assert_eq!(output, "Tab\t\t\ttest\n");
+    
+    Ok(())
+}
 
 // 测试混合选项和文本
 #[test]
