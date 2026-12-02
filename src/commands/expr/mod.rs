@@ -200,7 +200,21 @@ fn is_truthy(value: &str) -> bool {
 }
 
 /// 查找匹配的括号（简化版）
-fn find_matching_paren(tokens: &[String]) -> Option<usize> { todo!() }
+fn find_matching_paren(tokens: &[String]) -> Option<usize> {
+    let mut stack = Vec::new();
+    
+    for (i, token) in tokens.iter().enumerate() {
+        if token == "(" {
+            stack.push(i);
+        } else if token == ")" {
+            if let Some(start) = stack.pop() {
+                return Some(start);
+            }
+        }
+    }
+    
+    None
+}
 
 #[cfg(test)]
 mod tests {
