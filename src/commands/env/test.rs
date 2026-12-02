@@ -59,7 +59,22 @@ fn test_env_unset_variables() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试取消设置多个环境变量
 #[test]
-fn test_env_unset_multiple() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_unset_multiple() -> Result<(), Box<dyn std::error::Error>> {
+    // 设置测试环境变量
+    env::set_var("TEST_VAR1", "value1");
+    env::set_var("TEST_VAR2", "value2");
+    env::set_var("TEST_VAR3", "value3");
+    
+    let output = run_env_command(&["-u", "TEST_VAR1", "-u", "TEST_VAR2"])?;
+    
+    // 取消设置的变量应该不存在
+    assert!(!output.contains("TEST_VAR1="));
+    assert!(!output.contains("TEST_VAR2="));
+    // 未取消设置的变量应该还在
+    assert!(output.contains("TEST_VAR3="));
+    
+    Ok(())
+}
 
 // 测试同时使用清空和取消设置
 #[test]
