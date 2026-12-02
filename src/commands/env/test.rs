@@ -33,7 +33,15 @@ fn test_env_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试清空环境
 #[test]
-fn test_env_ignore_environment() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_ignore_environment() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_env_command(&["-i"])?;
+    
+    // 清空环境后应该只有很少或没有环境变量
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert!(lines.len() <= 1); // 可能只有空行或完全空
+    
+    Ok(())
+}
 
 // 测试取消设置环境变量
 #[test]
