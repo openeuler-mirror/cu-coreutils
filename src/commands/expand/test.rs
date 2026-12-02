@@ -100,7 +100,16 @@ fn test_expand_no_tabs() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试复杂的制表位设置
 #[test]
-fn test_expand_complex_tabstops() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_complex_tabstops() -> Result<(), Box<dyn std::error::Error>> {
+    let file = create_test_file("a\tb\tc\td\te\n")?;
+    let path = file.path().to_string_lossy();
+    
+    // 测试不规则的制表位
+    let output = run_expand_command(&["-t", "2,6,10", &*path])?;
+    assert_eq!(output, "a b   c   d e\n");
+    
+    Ok(())
+}
 
 // 测试制表符在行尾
 #[test]
