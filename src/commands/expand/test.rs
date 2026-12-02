@@ -113,7 +113,15 @@ fn test_expand_complex_tabstops() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试制表符在行尾
 #[test]
-fn test_expand_tab_at_end() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_tab_at_end() -> Result<(), Box<dyn std::error::Error>> {
+    let file = create_test_file("text\t\nend\t")?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_expand_command(&[&*path])?;
+    assert_eq!(output, "text    \nend     ");
+    
+    Ok(())
+}
 
 // 测试多个连续制表符
 #[test]
