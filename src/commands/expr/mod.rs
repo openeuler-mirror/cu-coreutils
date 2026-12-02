@@ -238,7 +238,12 @@ mod tests {
     }
 
     #[test]
-    fn test_logical() { todo!() }
+    fn test_logical() {
+        assert_eq!(apply_operator("1", "&", "2").unwrap(), "1");
+        assert_eq!(apply_operator("0", "&", "2").unwrap(), "0");
+        assert_eq!(apply_operator("0", "|", "2").unwrap(), "2");
+        assert_eq!(apply_operator("0", "|", "0").unwrap(), "0");
+    }
 }
 
 #[cfg(test)]
