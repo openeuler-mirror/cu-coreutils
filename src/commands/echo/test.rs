@@ -32,7 +32,15 @@ fn test_echo_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试不换行选项
 #[test]
-fn test_echo_no_newline() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_no_newline() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["-n", "Hello World"])?;
+    assert_eq!(output, "Hello World");
+    
+    let output = run_echo_command(&["-n", "No", "newline"])?;
+    assert_eq!(output, "No newline");
+    
+    Ok(())
+}
 
 // 测试转义字符处理
 #[test]
