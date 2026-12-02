@@ -29,7 +29,17 @@ fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::
 
 // 测试基本制表符扩展
 #[test]
-fn test_expand_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let file = create_test_file("hello\tworld\n\tindented\n")?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_expand_command(&[&*path])?;
+    
+    // 默认8个空格制表位
+    assert_eq!(output, "hello   world\n        indented\n");
+    
+    Ok(())
+}
 
 
 // 测试多个文件
