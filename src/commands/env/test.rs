@@ -1,0 +1,39 @@
+// src/commands/env/test.rs
+use std::process::Command;
+use std::env;
+
+// 辅助函数：运行 env 命令并捕获输出
+fn run_env_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本环境变量显示
+#[test]
+fn test_env_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试清空环境
+#[test]
+fn test_env_ignore_environment() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试取消设置环境变量
+#[test]
+fn test_env_unset_variables() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试取消设置多个环境变量
+#[test]
+fn test_env_unset_multiple() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试同时使用清空和取消设置
+#[test]
+fn test_env_ignore_and_unset() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试执行命令
+#[test]
+fn test_env_execute_command() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试带环境修改的命令执行
+#[test]
+fn test_env_execute_with_modified_env() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+
+// 测试混合使用所有选项
+#[test]
+fn test_env_all_options() -> Result<(), Box<dyn std::error::Error>> { todo!() }
