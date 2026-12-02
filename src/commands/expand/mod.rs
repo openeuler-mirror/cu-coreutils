@@ -80,7 +80,17 @@ fn process_input<R: BufRead>(
     config: &TextProcessingConfig,
     buffer: &mut String,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let mut line = String::new();
+    
+    while input.read_line(&mut line)? > 0 {
+        let expanded = expand_tabs(&line, config, buffer);
+        write!(output, "{}", expanded)?;
+        line.clear();
+    }
+    
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
