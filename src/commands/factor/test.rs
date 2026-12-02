@@ -2,7 +2,19 @@
 use std::process::Command;
 
 // 辅助函数：运行 factor 命令并捕获输出
-fn run_factor_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_factor_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("factor")
+        .args(args)
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    let result = String::from_utf8(output.stdout)?;
+    Ok(result)
+}
 
 // 测试基本质数和合数分解
 #[test]
