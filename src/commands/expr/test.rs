@@ -82,7 +82,23 @@ fn test_expr_complex() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试错误情况
 #[test]
-fn test_expr_errors() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_errors() -> Result<(), Box<dyn std::error::Error>> {
+    // 除零错误
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(&["10", "/", "0"])
+        .output()?;
+    assert!(!output.status.success());
+    
+    // 缺少操作数
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("expr")
+        .args(&["2", "+"])
+        .output()?;
+    assert!(!output.status.success());
+    
+    Ok(())
+}
 
 // 测试退出码
 #[test]
