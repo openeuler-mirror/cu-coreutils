@@ -88,7 +88,15 @@ fn test_expand_empty_file() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试没有制表符的文件
 #[test]
-fn test_expand_no_tabs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_no_tabs() -> Result<(), Box<dyn std::error::Error>> {
+    let file = create_test_file("hello world\nno tabs here\n")?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_expand_command(&[&*path])?;
+    assert_eq!(output, "hello world\nno tabs here\n");
+    
+    Ok(())
+}
 
 // 测试复杂的制表位设置
 #[test]
