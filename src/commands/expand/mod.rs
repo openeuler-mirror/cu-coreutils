@@ -63,7 +63,16 @@ impl Command for ExpandCommand {
 }
 
 /// 解析制表位设置（保持不变）
-fn parse_tab_stops(tab_spec: &str) -> Result<Vec<usize>, Box<dyn Error>> { todo!() }
+fn parse_tab_stops(tab_spec: &str) -> Result<Vec<usize>, Box<dyn Error>> {
+    if tab_spec.contains(',') {
+        tab_spec.split(',')
+            .map(|s| s.trim().parse::<usize>().map_err(|e| e.into()))
+            .collect()
+    } else {
+        let size = tab_spec.parse::<usize>()?;
+        Ok(vec![size])
+    }
+}
 
 /// 简化的处理输入函数
 fn process_input<R: BufRead>(
