@@ -52,7 +52,21 @@ fn test_expr_comparison() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试逻辑运算
 #[test]
-fn test_expr_logical() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_logical() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_expr_command(&["1", "&", "1"])?;
+    assert_eq!(output.trim(), "1");
+    
+    let output = run_expr_command(&["0", "&", "1"])?;
+    assert_eq!(output.trim(), "0");
+    
+    let output = run_expr_command(&["0", "|", "1"])?;
+    assert_eq!(output.trim(), "1");
+    
+    let output = run_expr_command(&["0", "|", "0"])?;
+    assert_eq!(output.trim(), "0");
+    
+    Ok(())
+}
 
 // 测试复杂表达式
 #[test]
