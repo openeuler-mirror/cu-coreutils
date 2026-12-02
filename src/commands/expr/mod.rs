@@ -221,7 +221,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_arithmetic() { todo!() }
+    fn test_arithmetic() {
+        assert_eq!(apply_operator("2", "+", "3").unwrap(), "5");
+        assert_eq!(apply_operator("5", "-", "3").unwrap(), "2");
+        assert_eq!(apply_operator("2", "*", "3").unwrap(), "6");
+        assert_eq!(apply_operator("6", "/", "3").unwrap(), "2");
+        assert_eq!(apply_operator("7", "%", "3").unwrap(), "1");
+    }
 
     #[test]
     fn test_comparison() { todo!() }
