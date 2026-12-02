@@ -11,7 +11,19 @@ pub struct FactorCommand;
 impl Command for FactorCommand {
     type Args = FactorArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if args.numbers.is_empty() {
+            process_stdin()?;
+        } else {
+            for num in args.numbers {
+                match factorize(&num) {
+                    Ok(res) => println!("{}", res),
+                    Err(e) => eprintln!("factor: {}", e),
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Process standard input
