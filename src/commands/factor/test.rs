@@ -18,7 +18,18 @@ fn run_factor_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error
 
 // 测试基本质数和合数分解
 #[test]
-fn test_factor_basic_numbers() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_factor_basic_numbers() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_factor_command(&["2"])?;
+    assert_eq!(output, "2: 2\n");
+    
+    let output = run_factor_command(&["4"])?;
+    assert_eq!(output, "4: 2 2\n");
+    
+    let output = run_factor_command(&["15"])?;
+    assert_eq!(output, "15: 3 5\n");
+    
+    Ok(())
+}
 
 // 测试多个数字输入
 #[test]
