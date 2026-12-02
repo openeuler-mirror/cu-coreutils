@@ -104,7 +104,13 @@ fn test_env_execute_command() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试带环境修改的命令执行
 #[test]
-fn test_env_execute_with_modified_env() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_execute_with_modified_env() -> Result<(), Box<dyn std::error::Error>> {
+    // 测试在清空环境下执行命令
+    let output = run_env_command(&["-i", "echo", "test"])?;
+    assert_eq!(output.trim(), "test");
+    
+    Ok(())
+}
 
 
 // 测试混合使用所有选项
