@@ -135,7 +135,15 @@ fn test_echo_multiple_spaces() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试混合选项和文本
 #[test]
-fn test_echo_mixed_options() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_mixed_options() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["-e", "-n", "Hello\\nWorld"])?;
+    assert_eq!(output, "Hello\nWorld");
+    
+    let output = run_echo_command(&["-n", "-e", "Test\\ttext"])?;
+    assert_eq!(output, "Test\ttext");
+    
+    Ok(())
+}
 
 // 测试转义字符在文本中间
 #[test]
