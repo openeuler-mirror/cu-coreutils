@@ -10,7 +10,27 @@ pub struct ExprCommand;
 impl Command for ExprCommand {
     type Args = ExprArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if args.tokens.is_empty() {
+            eprintln!("expr: missing expression");
+            process::exit(2);
+        }
+
+        match evaluate_expression(&args.tokens) {
+            Ok(result) => {
+                println!("{}", result);
+                if result == "0" || result.is_empty() {
+                    process::exit(1);
+                } else {
+                    process::exit(0);
+                }
+            }
+            Err(e) => {
+                eprintln!("expr: {}", e);
+                process::exit(2);
+            }
+        }
+    }
 }
 
 /// 评估表达式
