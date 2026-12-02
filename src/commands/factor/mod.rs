@@ -27,7 +27,23 @@ impl Command for FactorCommand {
 }
 
 /// Process standard input
-fn process_stdin() -> Result<(), Box<dyn Error>> { todo!() }
+fn process_stdin() -> Result<(), Box<dyn Error>> {
+    use std::io::{self, BufRead};
+    let stdin = io::stdin();
+    for line in stdin.lock().lines() {
+        let line = line?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        for num in line.split_whitespace() {
+            match factorize(num) {
+                Ok(res) => println!("{}", res),
+                Err(e) => eprintln!("factor: {}", e),
+            }
+        }
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
