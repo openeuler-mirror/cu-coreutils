@@ -195,7 +195,9 @@ fn logical_or(left: &str, right: &str) -> Result<String, Box<dyn Error>> {
 }
 
 /// 检查值是否为真（非0且非空）
-fn is_truthy(value: &str) -> bool { todo!() }
+fn is_truthy(value: &str) -> bool {
+    !value.is_empty() && value != "0"
+}
 
 /// 查找匹配的括号（简化版）
 fn find_matching_paren(tokens: &[String]) -> Option<usize> { todo!() }
