@@ -44,7 +44,20 @@ fn test_expand_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个文件
 #[test]
-fn test_expand_multiple_files() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_multiple_files() -> Result<(), Box<dyn std::error::Error>> {
+    let file1 = create_test_file("file1\tcontent\n")?;
+    let file2 = create_test_file("file2\tcontent\n")?;
+    let path1 = file1.path().to_string_lossy();
+    let path2 = file2.path().to_string_lossy();
+    
+    let output = run_expand_command(&[&*path1, &*path2])?;
+    
+    // 应该处理两个文件
+    assert!(output.contains("file1   content"));
+    assert!(output.contains("file2   content"));
+    
+    Ok(())
+}
 
 // 测试标准输入
 #[test]
