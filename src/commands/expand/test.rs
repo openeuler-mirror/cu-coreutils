@@ -125,4 +125,12 @@ fn test_expand_tab_at_end() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个连续制表符
 #[test]
-fn test_expand_multiple_tabs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_multiple_tabs() -> Result<(), Box<dyn std::error::Error>> {
+    let file = create_test_file("\t\tdouble\tindented\n")?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_expand_command(&[&*path])?;
+    assert_eq!(output, "                double  indented\n");
+    
+    Ok(())
+}
