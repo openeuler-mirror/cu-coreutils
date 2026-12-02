@@ -44,7 +44,18 @@ fn test_echo_no_newline() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试转义字符处理
 #[test]
-fn test_echo_escapes() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_escapes() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["-e", "Hello\\nWorld"])?;
+    assert_eq!(output, "Hello\nWorld\n");
+    
+    let output = run_echo_command(&["-e", "Tab\\tseparated"])?;
+    assert_eq!(output, "Tab\tseparated\n");
+    
+    let output = run_echo_command(&["-e", "Backslash\\\\test"])?;
+    assert_eq!(output, "Backslash\\test\n");
+    
+    Ok(())
+}
 
 // 测试禁用转义字符（默认行为）
 #[test]
