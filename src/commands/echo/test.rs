@@ -20,7 +20,15 @@ fn run_echo_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>>
 
 // 测试基本输出
 #[test]
-fn test_echo_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["Hello World"])?;
+    assert_eq!(output, "Hello World\n");
+    
+    let output = run_echo_command(&["Multiple", "words", "test"])?;
+    assert_eq!(output, "Multiple words test\n");
+    
+    Ok(())
+}
 
 // 测试不换行选项
 #[test]
