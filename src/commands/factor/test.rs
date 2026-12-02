@@ -33,7 +33,12 @@ fn test_factor_basic_numbers() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多个数字输入
 #[test]
-fn test_factor_multiple_inputs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_factor_multiple_inputs() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_factor_command(&["6", "12", "18"])?;
+    assert_eq!(output, "6: 2 3\n12: 2 2 3\n18: 2 3 3\n");
+    
+    Ok(())
+}
 
 // 测试包含1的情况
 #[test]
