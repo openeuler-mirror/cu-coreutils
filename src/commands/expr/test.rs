@@ -16,7 +16,21 @@ fn run_expr_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>>
 
 // 测试基本算术运算
 #[test]
-fn test_expr_arithmetic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expr_arithmetic() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_expr_command(&["2", "+", "3"])?;
+    assert_eq!(output.trim(), "5");
+    
+    let output = run_expr_command(&["10", "-", "4"])?;
+    assert_eq!(output.trim(), "6");
+    
+    let output = run_expr_command(&["3", "*", "4"])?;
+    assert_eq!(output.trim(), "12");
+    
+    let output = run_expr_command(&["15", "/", "3"])?;
+    assert_eq!(output.trim(), "5");
+    
+    Ok(())
+}
 
 // 测试比较运算
 #[test]
