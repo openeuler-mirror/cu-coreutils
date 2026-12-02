@@ -71,7 +71,27 @@ fn test_echo_no_escapes() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试特殊转义字符
 #[test]
-fn test_echo_special_escapes() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_echo_special_escapes() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_echo_command(&["-e", "Bell\\a"])?;
+    assert_eq!(output, "Bell\x07\n");
+    
+    let output = run_echo_command(&["-e", "Backspace\\b"])?;
+    assert_eq!(output, "Backspace\x08\n");
+    
+    let output = run_echo_command(&["-e", "Escape\\e"])?;
+    assert_eq!(output, "Escape\x1B\n");
+    
+    let output = run_echo_command(&["-e", "Form\\ffeed"])?;
+    assert_eq!(output, "Form\x0Cfeed\n");
+    
+    let output = run_echo_command(&["-e", "Return\\r"])?;
+    assert_eq!(output, "Return\r\n");
+    
+    let output = run_echo_command(&["-e", "Vertical\\vtab"])?;
+    assert_eq!(output, "Vertical\x0Btab\n");
+    
+    Ok(())
+}
 
 
 // 测试以连字符开头的文本
