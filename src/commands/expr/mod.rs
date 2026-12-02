@@ -184,7 +184,15 @@ fn logical_and(left: &str, right: &str) -> Result<String, Box<dyn Error>> {
 }
 
 /// 逻辑或
-fn logical_or(left: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
+fn logical_or(left: &str, right: &str) -> Result<String, Box<dyn Error>> {
+    if is_truthy(left) {
+        Ok(left.to_string())
+    } else if is_truthy(right) {
+        Ok(right.to_string())
+    } else {
+        Ok("0".to_string())
+    }
+}
 
 /// 检查值是否为真（非0且非空）
 fn is_truthy(value: &str) -> bool { todo!() }
