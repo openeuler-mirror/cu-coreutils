@@ -1,0 +1,17 @@
+// src/commands/factor/test.rs
+use std::process::Command;
+
+// 辅助函数：运行 factor 命令并捕获输出
+fn run_factor_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本质数和合数分解
+#[test]
+fn test_factor_basic_numbers() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试多个数字输入
+#[test]
+fn test_factor_multiple_inputs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试包含1的情况
+#[test]
+fn test_factor_with_one() -> Result<(), Box<dyn std::error::Error>> { todo!() }
