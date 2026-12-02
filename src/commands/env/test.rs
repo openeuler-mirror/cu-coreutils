@@ -78,7 +78,15 @@ fn test_env_unset_multiple() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试同时使用清空和取消设置
 #[test]
-fn test_env_ignore_and_unset() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_ignore_and_unset() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_env_command(&["-i", "-u", "NONEXISTENT"])?;
+    
+    // 清空环境后应该没有变量
+    let lines: Vec<&str> = output.trim().split('\n').collect();
+    assert!(lines.len() <= 1);
+    
+    Ok(())
+}
 
 // 测试执行命令
 #[test]
