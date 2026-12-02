@@ -115,4 +115,15 @@ fn test_env_execute_with_modified_env() -> Result<(), Box<dyn std::error::Error>
 
 // 测试混合使用所有选项
 #[test]
-fn test_env_all_options() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_env_all_options() -> Result<(), Box<dyn std::error::Error>> {
+    // 设置一些测试变量
+    env::set_var("TEST_VAR_A", "value_a");
+    env::set_var("TEST_VAR_B", "value_b");
+    
+    let output = run_env_command(&["-i", "-u", "TEST_VAR_A", "-u", "TEST_VAR_B", "echo", "mixed_test"])?;
+    
+    // 应该执行成功并输出命令结果
+    assert_eq!(output.trim(), "mixed_test");
+    
+    Ok(())
+}
