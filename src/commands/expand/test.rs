@@ -1,0 +1,43 @@
+// src/commands/expand/test.rs
+use std::process::Command;
+use tempfile::NamedTempFile;
+use std::io::Write;
+
+// 辅助函数：运行 expand 命令并捕获输出
+fn run_expand_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 创建测试文件
+fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本制表符扩展
+#[test]
+fn test_expand_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+
+// 测试多个文件
+#[test]
+fn test_expand_multiple_files() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试标准输入
+#[test]
+fn test_expand_stdin() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试空文件
+#[test]
+fn test_expand_empty_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试没有制表符的文件
+#[test]
+fn test_expand_no_tabs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试复杂的制表位设置
+#[test]
+fn test_expand_complex_tabstops() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试制表符在行尾
+#[test]
+fn test_expand_tab_at_end() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试多个连续制表符
+#[test]
+fn test_expand_multiple_tabs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
