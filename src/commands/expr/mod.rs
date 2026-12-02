@@ -77,7 +77,27 @@ fn evaluate_with_precedence(tokens: &[String]) -> Result<String, Box<dyn Error>>
 }
 
 /// 处理特定运算符的运算
-fn evaluate_operations(tokens: &[String], operators: &[&str]) -> Result<Vec<String>, Box<dyn Error>> { todo!() }
+fn evaluate_operations(tokens: &[String], operators: &[&str]) -> Result<Vec<String>, Box<dyn Error>> {
+    let mut result = Vec::new();
+    let mut i = 0;
+    
+    while i < tokens.len() {
+        if i + 2 < tokens.len() && operators.contains(&tokens[i + 1].as_str()) {
+            let left = &tokens[i];
+            let op = &tokens[i + 1];
+            let right = &tokens[i + 2];
+            
+            let value = apply_operator(left, op, right)?;
+            result.push(value);
+            i += 3;
+        } else {
+            result.push(tokens[i].clone());
+            i += 1;
+        }
+    }
+    
+    Ok(result)
+}
 
 /// 应用运算符
 fn apply_operator(left: &str, op: &str, right: &str) -> Result<String, Box<dyn Error>> { todo!() }
