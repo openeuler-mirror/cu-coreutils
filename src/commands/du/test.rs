@@ -131,7 +131,28 @@ fn test_du_multiple_paths() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试硬链接计数
 #[test]
-fn test_du_count_links() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_du_count_links() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = create_test_directory()?;
+    let path = temp_dir.path().to_string_lossy();
+    
+    // 创建硬链接
+    let original_file = temp_dir.path().join("file1.txt");
+    let hardlink_file = temp_dir.path().join("file1_hardlink.txt");
+    fs::hard_link(&original_file, &hardlink_file)?;
+    
+    let output_with_links = run_du_command(&["-l", &path])?;
+    let output_without_links = run_du_command(&[&path])?;
+    
+    // 有硬链接计数时，总大小应该更大（因为重复计算）
+    // 或者至少输出行数不同
+    let _lines_with_links: Vec<&str> = output_with_links.trim().split('\n').collect();
+    let _lines_without_links: Vec<&str> = output_without_links.trim().split('\n').collect();
+    
+    // 硬链接计数模式可能会有不同的输出
+    assert_ne!(output_with_links, output_without_links);
+    
+    Ok(())
+}
 
 // 测试默认当前目录
 #[test]
