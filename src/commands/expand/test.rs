@@ -61,7 +61,18 @@ fn test_expand_multiple_files() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试标准输入
 #[test]
-fn test_expand_stdin() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_expand_stdin() -> Result<(), Box<dyn std::error::Error>> {
+    // 使用echo命令通过管道测试stdin
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg("echo 'hello\tworld' | target/debug/cu-coreutils expand")
+        .output()?;
+    
+    let result = String::from_utf8(output.stdout)?;
+    assert_eq!(result.trim(), "hello   world");
+    
+    Ok(())
+}
 
 // 测试空文件
 #[test]
