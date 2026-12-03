@@ -18,7 +18,11 @@ fn run_fold_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>>
 }
 
 // 创建测试文件
-fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::Error>> { todo!() }
+fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::Error>> {
+    let mut file = NamedTempFile::new()?;
+    write!(file, "{}", content)?;
+    Ok(file)
+}
 
 // 测试基本行折叠
 #[test]
