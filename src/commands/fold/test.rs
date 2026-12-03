@@ -1,0 +1,26 @@
+// src/commands/fold/test.rs
+use std::process::Command;
+use tempfile::NamedTempFile;
+use std::io::Write;
+
+// 辅助函数：运行 fold 命令并捕获输出
+fn run_fold_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 创建测试文件
+fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本行折叠
+#[test]
+fn test_fold_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试自定义宽度
+#[test]
+fn test_fold_custom_width() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试空格处折断
+#[test]
+fn test_fold_spaces_option() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试不存在的文件
+#[test]
+fn test_fold_nonexistent_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
