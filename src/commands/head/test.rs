@@ -61,7 +61,17 @@ fn test_head_custom_lines() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试字节模式
 #[test]
-fn test_head_bytes() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_head_bytes() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "abcdefghijklmnopqrstuvwxyz";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_head_command(&["-c", "5", &*path])?;
+    
+    assert_eq!(output.trim(), "abcde");
+    
+    Ok(())
+}
 
 
 // 测试不存在的文件
