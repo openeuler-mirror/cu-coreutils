@@ -61,7 +61,10 @@ fn show_default() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示FQDN
-fn show_fqdn() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_fqdn() -> Result<(), Box<dyn Error>> {
+    println!("{}", sysinfo::full_hostname()?);
+    Ok(())
+}
 
 /// 显示短主机名
 fn show_short() -> Result<(), Box<dyn Error>> { todo!() }
