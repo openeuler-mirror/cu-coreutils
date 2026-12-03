@@ -1,0 +1,12 @@
+use std::process::Command;
+
+// 辅助函数：运行 hostid 命令并捕获输出
+fn run_hostid_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试基本输出格式（8位十六进制）
+#[test]
+fn test_hostid_format() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试多余参数（应忽略或报错，视实现而定）
+#[test]
+fn test_hostid_extra_args() -> Result<(), Box<dyn std::error::Error>> { todo!() }
