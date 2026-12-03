@@ -33,7 +33,9 @@ impl Command for HostidCommand {
 }
 
 // 辅助函数：保持哈希一致性
-fn hash_string(s: &str) -> u32 { todo!() }
+fn hash_string(s: &str) -> u32 {
+    s.bytes().fold(0u32, |h, c| h.wrapping_mul(31).wrapping_add(c as u32))
+}
 
 #[cfg(test)]
 mod test;
