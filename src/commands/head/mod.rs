@@ -40,7 +40,32 @@ fn head_by_bytes(source: &mut InputSource, bytes: usize) -> io::Result<()> {
     Ok(())
 }
 
-fn head_by_lines(source: &mut InputSource, lines: usize) -> io::Result<()> { todo!() }
+fn head_by_lines(source: &mut InputSource, lines: usize) -> io::Result<()> {
+    let mut line_count = 0;
+    let mut line_buf = Vec::new();
+    let mut byte_buf = [0u8; 8192];
+
+    while line_count < lines {
+        let n = source.read(&mut byte_buf)?;
+        if n == 0 { break; }
+
+        for &byte in &byte_buf[..n] {
+            line_buf.push(byte);
+            if byte == b'\n' {
+                io::stdout().write_all(&line_buf)?;
+                line_buf.clear();
+                line_count += 1;
+                if line_count >= lines { break; }
+            }
+        }
+    }
+
+    // 处理最后不完整的行
+    if !line_buf.is_empty() && line_count < lines {
+        io::stdout().write_all(&line_buf)?;
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
