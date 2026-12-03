@@ -64,7 +64,19 @@ fn test_fmt_custom_width() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多段落处理
 #[test]
-fn test_fmt_multiple_paragraphs() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fmt_multiple_paragraphs() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "First paragraph with some text.\n\nSecond paragraph with different text.";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fmt_command(&[&*path])?;
+    
+    // 检查是否保留了段落分隔
+    let lines: Vec<&str> = output.lines().collect();
+    assert!(lines.iter().any(|line| line.is_empty())); // 应该有空行分隔段落
+    
+    Ok(())
+}
 
 // 测试不存在的文件
 #[test]
