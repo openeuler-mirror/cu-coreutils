@@ -4,7 +4,18 @@ use tempfile::NamedTempFile;
 use std::io::Write;
 
 // 辅助函数：运行 fold 命令并捕获输出
-fn run_fold_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_fold_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("fold")
+        .args(args)
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    Ok(String::from_utf8(output.stdout)?)
+}
 
 // 创建测试文件
 fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::Error>> { todo!() }
