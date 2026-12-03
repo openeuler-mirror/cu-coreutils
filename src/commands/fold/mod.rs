@@ -13,7 +13,65 @@ pub struct FoldCommand;
 impl Command for FoldCommand {
     type Args = FoldArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        let config = TextProcessingConfig {
+            max_width: args.width,
+            tab_size: 8, // fold 默认制表符大小
+            break_words: !args.spaces, // 如果不在空格处折断，就允许折断单词
+            preserve_spaces: true,
+            initial_only: false,
+            tabs: Vec::new(), // tabs 字段应为 Vec<usize> 类型，初始化为空向量
+            crown_margin: false,
+            tagged_paragraph: false,
+            uniform_spacing: false,
+            split_only: false,
+        };
+
+        let mut exit_status = 0;
+        let stdout = io::stdout();
+        let mut stdout = stdout.lock();
+
+        if args.files.is_empty() {
+            // 从 stdin 读取
+            process_input(
+                BufferedInput::Stdin(std::io::BufReader::new(io::stdin())),
+                &config,
+                args.bytes,
+                args.spaces,
+                &mut stdout
+            )?;
+        } else {
+            for file in &args.files {
+                if file == "-" {
+                    process_input(
+                        BufferedInput::Stdin(std::io::BufReader::new(io::stdin())),
+                        &config,
+                        args.bytes,
+                        args.spaces,
+                        &mut stdout
+                    )?;
+                } else if !path_exists(file) {
+                    eprintln!("fold: {}: No such file or directory", file);
+                    exit_status = 1;
+                    continue;
+                } else {
+                    let input = BufferedInput::from_path_or_stdin(file)?;
+                    process_input(
+                        input,
+                        &config,
+                        args.bytes,
+                        args.spaces,
+                        &mut stdout
+                    )?;
+                }
+            }
+        }
+
+        if exit_status != 0 {
+            process::exit(exit_status);
+        }
+        Ok(())
+    }
 }
 
 /// 处理输入
