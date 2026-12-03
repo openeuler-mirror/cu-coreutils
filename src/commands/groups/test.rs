@@ -29,7 +29,18 @@ fn test_groups_current_user() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试指定用户（当前用户自己）
 #[test]
-fn test_groups_specific_user() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_groups_specific_user() -> Result<(), Box<dyn std::error::Error>> {
+    // 获取当前用户名
+    let whoami_output = Command::new("whoami").output()?;
+    let username = String::from_utf8(whoami_output.stdout)?.trim().to_string();
+    
+    let output = run_groups_command(&[&username])?;
+    
+    // 应该输出至少一个组
+    assert!(!output.trim().is_empty());
+    
+    Ok(())
+}
 
 // 测试不存在的用户
 #[test]
