@@ -81,7 +81,18 @@ fn show_domain() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示IP地址
-fn show_ip_address() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_ip_address() -> Result<(), Box<dyn Error>> {
+    let ips = sysinfo::ip_addresses()?;
+    if ips.is_empty() {
+        println!("no IP address found");
+    } else {
+        println!("{}", ips.iter()
+            .map(|ip| ip.to_string())
+            .collect::<Vec<_>>()
+            .join(" "));
+    }
+    Ok(())
+}
 
 /// 显示别名 (简化实现)
 fn show_alias() -> Result<(), Box<dyn Error>> { todo!() }
