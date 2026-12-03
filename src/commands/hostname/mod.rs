@@ -55,7 +55,10 @@ fn show_hostname_info(args: HostnameArgs) -> Result<(), Box<dyn Error>> {
 }
 
 /// 默认显示完整主机名
-fn show_default() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_default() -> Result<(), Box<dyn Error>> {
+    println!("{}", sysinfo::full_hostname()?);
+    Ok(())
+}
 
 /// 显示FQDN
 fn show_fqdn() -> Result<(), Box<dyn Error>> { todo!() }
