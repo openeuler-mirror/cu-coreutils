@@ -73,7 +73,12 @@ fn show_short() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示域名部分
-fn show_domain() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_domain() -> Result<(), Box<dyn Error>> {
+    if let Some(domain) = sysinfo::domain_name()? {
+        println!("{}", domain);
+    }
+    Ok(())
+}
 
 /// 显示IP地址
 fn show_ip_address() -> Result<(), Box<dyn Error>> { todo!() }
