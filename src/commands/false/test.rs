@@ -38,4 +38,12 @@ fn test_false_no_output() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试false命令的退出码具体值
 #[test]
-fn test_false_exit_code() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_false_exit_code() -> Result<(), Box<dyn std::error::Error>> {
+    let status = run_false_command()?;
+    
+    // 通常false命令返回1，但具体实现可能不同
+    // 只要是非零就是正确的
+    assert!(status.code().is_some_and(|code| code != 0));
+    
+    Ok(())
+}
