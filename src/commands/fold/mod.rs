@@ -99,7 +99,27 @@ fn process_bytes<R: BufRead>(
     mut input: R,
     max_bytes: usize,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let mut line = String::new();
+    
+    while input.read_line(&mut line)? > 0 {
+        let mut remaining = line.as_str();
+        
+        while remaining.len() > max_bytes {
+            let (chunk, rest) = remaining.split_at(max_bytes);
+            writeln!(output, "{}", chunk)?;
+            remaining = rest;
+        }
+        
+        if !remaining.is_empty() {
+            write!(output, "{}", remaining)?;
+        }
+        
+        line.clear();
+    }
+    
+    Ok(())
+}
 
 /// 在空格处折断的处理
 fn process_with_spaces<R: BufRead>(
