@@ -2,7 +2,14 @@
 use std::process::Command;
 
 // 辅助函数：运行 false 命令并检查退出码
-fn run_false_command() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> { todo!() }
+fn run_false_command() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
+    // 运行命令并返回退出状态
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("false")
+        .output()?;
+    
+    Ok(output.status)
+}
 
 // 测试false命令总是返回非零退出码
 #[test]
