@@ -80,4 +80,14 @@ fn test_fmt_multiple_paragraphs() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试不存在的文件
 #[test]
-fn test_fmt_nonexistent_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fmt_nonexistent_file() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("fmt")
+        .arg("/nonexistent/file/12345")
+        .output()?;
+    
+    assert!(!output.status.success());
+    assert!(!output.stderr.is_empty());
+    
+    Ok(())
+}
