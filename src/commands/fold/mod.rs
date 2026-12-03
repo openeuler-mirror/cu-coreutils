@@ -81,7 +81,18 @@ fn process_input<R: BufRead>(
     count_bytes: bool,
     break_at_spaces: bool,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    if count_bytes {
+        // 字节模式：简单按字节数折叠
+        process_bytes(input, config.max_width, output)
+    } else if break_at_spaces {
+        // 在空格处折断
+        process_with_spaces(input, config, output)
+    } else {
+        // 默认模式：使用共享的 fold_line 函数
+        Ok(process_text(input, output, config, fold_line)?)
+    }
+}
 
 /// 字节模式处理：按字节数而不是显示宽度折叠
 fn process_bytes<R: BufRead>(
