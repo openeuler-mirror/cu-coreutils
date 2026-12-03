@@ -44,7 +44,20 @@ fn test_head_default_lines() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试自定义行数
 #[test]
-fn test_head_custom_lines() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_head_custom_lines() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "line1\nline2\nline3\nline4\nline5\n";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_head_command(&["-n", "3", &*path])?;
+    
+    let lines: Vec<&str> = output.lines().collect();
+    assert_eq!(lines.len(), 3);
+    assert_eq!(lines[0], "line1");
+    assert_eq!(lines[2], "line3");
+    
+    Ok(())
+}
 
 // 测试字节模式
 #[test]
