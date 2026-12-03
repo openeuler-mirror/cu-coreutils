@@ -12,7 +12,15 @@ pub struct HostnameCommand;
 impl Command for HostnameCommand {
     type Args = HostnameArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if let Some(name) = args.name {
+            // 设置主机名模式
+            set_hostname(&name)
+        } else {
+            // 显示模式
+            show_hostname_info(args)
+        }
+    }
 }
 
 /// 显示主机名信息
