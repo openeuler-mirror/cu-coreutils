@@ -33,7 +33,12 @@ impl Command for HeadCommand {
     }
 }
 
-fn head_by_bytes(source: &mut InputSource, bytes: usize) -> io::Result<()> { todo!() }
+fn head_by_bytes(source: &mut InputSource, bytes: usize) -> io::Result<()> {
+    let mut buf = vec![0u8; bytes];
+    let n = source.read(&mut buf)?;
+    io::stdout().write_all(&buf[..n])?;
+    Ok(())
+}
 
 fn head_by_lines(source: &mut InputSource, lines: usize) -> io::Result<()> { todo!() }
 
