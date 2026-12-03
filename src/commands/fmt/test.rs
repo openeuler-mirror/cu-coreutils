@@ -26,7 +26,22 @@ fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::
 
 // 测试基本文本格式化
 #[test]
-fn test_fmt_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fmt_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "This is a long text that should be wrapped to fit within the specified width when formatted properly.";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fmt_command(&[&*path])?;
+    
+    // 检查输出是否被正确换行
+    for line in output.lines() {
+        if !line.is_empty() {
+            assert!(line.len() <= 75); // 默认宽度
+        }
+    }
+    
+    Ok(())
+}
 
 // 测试自定义宽度
 #[test]
