@@ -13,7 +13,15 @@ fn run_false_command() -> Result<std::process::ExitStatus, Box<dyn std::error::E
 
 // 测试false命令总是返回非零退出码
 #[test]
-fn test_false_returns_non_zero() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_false_returns_non_zero() -> Result<(), Box<dyn std::error::Error>> {
+    let status = run_false_command()?;
+    
+    // false命令应该总是返回非零退出码
+    assert!(!status.success());
+    assert_ne!(status.code(), Some(0));
+    
+    Ok(())
+}
 
 // 测试false命令没有输出
 #[test]
