@@ -24,7 +24,35 @@ impl Command for HostnameCommand {
 }
 
 /// 显示主机名信息
-fn show_hostname_info(args: HostnameArgs) -> Result<(), Box<dyn Error>> { todo!() }
+fn show_hostname_info(args: HostnameArgs) -> Result<(), Box<dyn Error>> {
+    // 检查互斥选项
+    let active_options = [
+        args.alias,
+        args.ip_address,
+        args.domain,
+        args.fqdn,
+        args.short,
+        args.all,
+        args.yp,
+    ].iter().filter(|&&x| x).count();
+
+    if active_options > 1 {
+        eprintln!("hostname: cannot specify more than one option");
+        process::exit(1);
+    }
+
+    // 处理各选项
+    match true {
+        _ if args.alias => show_alias(),
+        _ if args.ip_address => show_ip_address(),
+        _ if args.domain => show_domain(),
+        _ if args.fqdn => show_fqdn(),
+        _ if args.short => show_short(),
+        _ if args.all => show_all(),
+        _ if args.yp => show_yp(),
+        _ => show_default(),
+    }
+}
 
 /// 默认显示完整主机名
 fn show_default() -> Result<(), Box<dyn Error>> { todo!() }
