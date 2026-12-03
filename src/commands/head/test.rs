@@ -26,7 +26,21 @@ fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::
 
 // 测试默认行数
 #[test]
-fn test_head_default_lines() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_head_default_lines() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "line1\nline2\nline3\nline4\nline5\nline6\nline7\nline8\nline9\nline10\nline11\n";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_head_command(&[&*path])?;
+    
+    // 默认应该输出前10行
+    let lines: Vec<&str> = output.lines().collect();
+    assert_eq!(lines.len(), 10);
+    assert_eq!(lines[0], "line1");
+    assert_eq!(lines[9], "line10");
+    
+    Ok(())
+}
 
 // 测试自定义行数
 #[test]
