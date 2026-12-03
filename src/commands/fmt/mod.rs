@@ -74,7 +74,61 @@ fn process_input<R: BufRead>(
     config: &TextProcessingConfig,
     buffer: &mut String,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let mut current_paragraph = Vec::new();
+    let mut in_paragraph = false;
+    let mut first_line_indent = 0;
+    let mut second_line_indent = 0;
+
+    let mut line = String::new();
+    while input.read_line(&mut line)? > 0 {
+        let trimmed_line = line.trim_end();
+
+        if trimmed_line.is_empty() {
+            // 空行表示段落结束
+            if !current_paragraph.is_empty() {
+                let formatted = format_paragraph(
+                    &current_paragraph,
+                    config,
+                    first_line_indent,
+                    second_line_indent,
+                    buffer
+                );
+                writeln!(output, "{}", formatted)?;
+                current_paragraph.clear();
+            }
+            writeln!(output)?; // 输出空行
+            in_paragraph = false;
+        } else {
+            if !in_paragraph {
+                // 新段落开始
+                first_line_indent = calculate_indent(trimmed_line);
+                in_paragraph = true;
+            } else if config.crown_margin && second_line_indent == 0 {
+                second_line_indent = calculate_indent(trimmed_line);
+            }
+
+            let words = split_preserve_spaces(trimmed_line);
+            current_paragraph.extend(words);
+        }
+
+        line.clear();
+    }
+
+    // 处理最后一个段落
+    if !current_paragraph.is_empty() {
+        let formatted = format_paragraph(
+            &current_paragraph,
+            config,
+            first_line_indent,
+            second_line_indent,
+            buffer
+        );
+        writeln!(output, "{}", formatted)?;
+    }
+
+    Ok(())
+}
 
 #[cfg(test)]
 mod test;
