@@ -44,4 +44,14 @@ fn test_groups_specific_user() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试不存在的用户
 #[test]
-fn test_groups_nonexistent_user() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_groups_nonexistent_user() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("groups")
+        .arg("nonexistent_user_12345")
+        .output()?;
+    
+    // 应该返回错误
+    assert!(!output.status.success());
+    
+    Ok(())
+}
