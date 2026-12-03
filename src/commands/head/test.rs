@@ -76,4 +76,14 @@ fn test_head_bytes() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试不存在的文件
 #[test]
-fn test_head_nonexistent_file() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_head_nonexistent_file() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("head")
+        .arg("/nonexistent/file/12345")
+        .output()?;
+    
+    assert!(!output.status.success());
+    assert!(!output.stderr.is_empty());
+    
+    Ok(())
+}
