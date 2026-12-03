@@ -126,7 +126,17 @@ fn process_with_spaces<R: BufRead>(
     mut input: R,
     config: &TextProcessingConfig,
     output: &mut impl Write,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    let mut line = String::new();
+    
+    while input.read_line(&mut line)? > 0 {
+        let folded = fold_with_spaces(&line, config.max_width, config.tab_size);
+        write!(output, "{}", folded)?;
+        line.clear();
+    }
+    
+    Ok(())
+}
 
 /// 在空格处折断的折叠实现
 fn fold_with_spaces(line: &str, max_width: usize, tab_size: usize) -> String { todo!() }
