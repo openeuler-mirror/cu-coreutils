@@ -17,7 +17,15 @@ fn run_groups_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error
 
 // 测试当前用户的组信息
 #[test]
-fn test_groups_current_user() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_groups_current_user() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_groups_command(&[])?;
+    
+    // 输出应该包含一些组名（至少有一个）
+    assert!(!output.trim().is_empty());
+    assert!(output.contains(' ')); // 可能包含多个组
+    
+    Ok(())
+}
 
 // 测试指定用户（当前用户自己）
 #[test]
