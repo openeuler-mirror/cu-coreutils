@@ -25,7 +25,16 @@ fn test_false_returns_non_zero() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试false命令没有输出
 #[test]
-fn test_false_no_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_false_no_output() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("false")
+        .output()?;
+    
+    // false命令不应该有任何标准输出
+    assert!(output.stdout.is_empty());
+    
+    Ok(())
+}
 
 // 测试false命令的退出码具体值
 #[test]
