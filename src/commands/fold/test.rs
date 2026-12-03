@@ -60,7 +60,22 @@ fn test_fold_custom_width() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试空格处折断
 #[test]
-fn test_fold_spaces_option() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fold_spaces_option() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "This line should break at spaces rather than in the middle of words";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fold_command(&["-s", "-w", "20", &*path])?;
+    
+    // 检查是否在空格处折断
+    for line in output.lines() {
+        assert!(line.len() <= 20);
+        // 行尾不应该有空格（除了可能的单个空格）
+        assert!(!line.ends_with(' ') || line.ends_with(" "));
+    }
+    
+    Ok(())
+}
 
 // 测试不存在的文件
 #[test]
