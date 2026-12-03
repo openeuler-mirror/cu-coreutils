@@ -67,7 +67,10 @@ fn show_fqdn() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示短主机名
-fn show_short() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_short() -> Result<(), Box<dyn Error>> {
+    println!("{}", sysinfo::short_hostname()?);
+    Ok(())
+}
 
 /// 显示域名部分
 fn show_domain() -> Result<(), Box<dyn Error>> { todo!() }
