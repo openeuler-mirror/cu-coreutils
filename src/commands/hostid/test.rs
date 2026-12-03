@@ -25,4 +25,12 @@ fn test_hostid_format() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试多余参数（应忽略或报错，视实现而定）
 #[test]
-fn test_hostid_extra_args() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_hostid_extra_args() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("hostid")
+        .arg("--unknown")
+        .output()?;
+    // clap 默认会报错
+    assert!(!output.status.success());
+    Ok(())
+}
