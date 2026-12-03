@@ -43,7 +43,20 @@ fn test_fold_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试自定义宽度
 #[test]
-fn test_fold_custom_width() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fold_custom_width() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "Short line that will be folded to a very small width";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fold_command(&["-w", "10", &*path])?;
+    
+    // 检查是否遵守自定义宽度
+    for line in output.lines() {
+        assert!(line.len() <= 10);
+    }
+    
+    Ok(())
+}
 
 // 测试空格处折断
 #[test]
