@@ -45,7 +45,22 @@ fn test_fmt_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试自定义宽度
 #[test]
-fn test_fmt_custom_width() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fmt_custom_width() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "Short text that will be formatted to a very small width for testing purposes.";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fmt_command(&["-w", "20", &*path])?;
+    
+    // 检查是否遵守自定义宽度
+    for line in output.lines() {
+        if !line.is_empty() {
+            assert!(line.len() <= 20);
+        }
+    }
+    
+    Ok(())
+}
 
 // 测试多段落处理
 #[test]
