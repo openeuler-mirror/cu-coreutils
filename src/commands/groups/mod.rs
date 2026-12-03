@@ -57,7 +57,47 @@ pub struct GroupsCommand;
 impl Command for GroupsCommand {
     type Args = GroupsArgs;
     
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        if args.usernames.is_empty() {
+            // 未指定用户名时，显示当前用户的组（不带用户名前缀）
+            let groups = user::get_current_groups()?;
+            let groups_str = groups
+                .iter()
+                .map(|g| g.name.clone())
+                .collect::<Vec<_>>()
+                .join(" ");
+            println!("{}", groups_str);
+        } else {
+            // 指定了用户名时，为每个用户名输出组信息（带用户名前缀）
+            let mut has_error = false;
+            for username in &args.usernames {
+                match get_user_groups(username) {
+                    Ok(groups) => {
+                        let groups_str = groups
+                            .iter()
+                            .map(|g| g.name.clone())
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        println!("{} : {}", username, groups_str);
+                    },
+                    Err(e) => {
+                        if let Some(user::UserError::NotFound) = e.downcast_ref::<user::UserError>() {
+                            eprintln!("groups: {}: no such user", username);
+                            has_error = true;
+                            continue;
+                        }
+                        return Err(e);
+                    }
+                }
+            }
+            
+            // 如果有错误，设置退出码为非零
+            if has_error {
+                std::process::exit(1);
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
