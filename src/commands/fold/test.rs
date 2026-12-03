@@ -26,7 +26,20 @@ fn create_test_file(content: &str) -> Result<NamedTempFile, Box<dyn std::error::
 
 // 测试基本行折叠
 #[test]
-fn test_fold_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_fold_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let content = "This is a very long line that should be folded to fit within the default width of 80 characters";
+    let file = create_test_file(content)?;
+    let path = file.path().to_string_lossy();
+    
+    let output = run_fold_command(&[&*path])?;
+    
+    // 检查输出是否被正确折叠
+    for line in output.lines() {
+        assert!(line.len() <= 80); // 默认宽度
+    }
+    
+    Ok(())
+}
 
 // 测试自定义宽度
 #[test]
