@@ -139,7 +139,50 @@ fn process_with_spaces<R: BufRead>(
 }
 
 /// 在空格处折断的折叠实现
-fn fold_with_spaces(line: &str, max_width: usize, tab_size: usize) -> String { todo!() }
+fn fold_with_spaces(line: &str, max_width: usize, tab_size: usize) -> String {
+    let mut result = String::new();
+    let mut current_pos = 0;
+    let mut current_line = String::new();
+    let mut words = line.split_whitespace().peekable();
+    
+    while let Some(word) = words.next() {
+        let word_width = visual_width(word, tab_size);
+        let space_width = if current_pos > 0 { 1 } else { 0 };
+        
+        if current_pos + space_width + word_width > max_width && current_pos > 0 {
+            // 当前行已满，换行
+            result.push_str(&current_line);
+            result.push('\n');
+            current_line.clear();
+            current_pos = 0;
+        }
+        
+        if current_pos > 0 {
+            current_line.push(' ');
+            current_pos += 1;
+        }
+        
+        current_line.push_str(word);
+        current_pos += word_width;
+        
+        // 检查是否需要提前换行（为了下一个单词）
+        if let Some(next_word) = words.peek() {
+            let next_word_width = visual_width(next_word, tab_size);
+            if current_pos + 1 + next_word_width > max_width {
+                result.push_str(&current_line);
+                result.push('\n');
+                current_line.clear();
+                current_pos = 0;
+            }
+        }
+    }
+    
+    if !current_line.is_empty() {
+        result.push_str(&current_line);
+    }
+    
+    result
+}
 
 #[cfg(test)]
 mod test;
