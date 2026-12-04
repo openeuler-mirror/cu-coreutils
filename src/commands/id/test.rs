@@ -23,7 +23,12 @@ fn test_id_default() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn test_id_user_flag() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_id_user_flag() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_id_command(&["-u"])?;
+    // 应为数字
+    assert!(output.chars().all(|c| c.is_ascii_digit()));
+    Ok(())
+}
 
 #[test]
 fn test_id_group_flag() -> Result<(), Box<dyn std::error::Error>> { todo!() }
