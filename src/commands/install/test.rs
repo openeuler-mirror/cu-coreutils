@@ -14,7 +14,25 @@ fn run_install_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dy
 
 // 测试基本文件安装
 #[test]
-fn test_install_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_install_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let source_file = temp_dir.path().join("source.txt");
+    let target_file = temp_dir.path().join("target.txt");
+    
+    // 创建源文件
+    fs::write(&source_file, "test content")?;
+    
+    let status = run_install_command(&[
+        source_file.to_str().unwrap(),
+        target_file.to_str().unwrap()
+    ])?;
+    
+    assert!(status.success());
+    assert!(target_file.exists());
+    assert_eq!(fs::read_to_string(target_file)?, "test content");
+    
+    Ok(())
+}
 
 // 测试目录创建模式
 #[test]
