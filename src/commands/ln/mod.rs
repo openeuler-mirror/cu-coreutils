@@ -12,7 +12,23 @@ pub struct LnCommand;
 impl Command for LnCommand {
     type Args = LnArgs;
 
-    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> { todo!() }
+    fn execute(args: Self::Args) -> Result<(), Box<dyn Error>> {
+        let targets: Vec<PathBuf> = args.targets.iter().map(PathBuf::from).collect();
+        
+        // 确定目标类型：是目录还是单个链接名
+        let (is_directory_target, destination) = determine_destination(&args, &targets)?;
+
+        if is_directory_target {
+            // 批量模式：创建多个链接到目录
+            create_links_to_directory(&targets, &destination, &args)
+        } else {
+            // 单个模式：创建单个链接
+            if targets.len() != 1 {
+                return Err("multiple targets specified but destination is not a directory".into());
+            }
+            create_single_link(&targets[0], &destination, &args)
+        }
+    }
 }
 
 /// 确定目标类型（目录还是单个链接文件）
