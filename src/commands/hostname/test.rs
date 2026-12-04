@@ -13,7 +13,12 @@ fn run_hostname_command(args: &[&str]) -> Result<String, Box<dyn std::error::Err
 }
 
 #[test]
-fn test_hostname_default() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_hostname_default() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_hostname_command(&[])?;
+    // 只检查非空即可
+    assert!(!output.is_empty());
+    Ok(())
+}
 
 #[test]
 fn test_hostname_short() -> Result<(), Box<dyn std::error::Error>> { todo!() }
