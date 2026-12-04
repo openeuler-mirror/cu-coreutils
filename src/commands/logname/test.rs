@@ -16,7 +16,18 @@ fn run_logname_command() -> Result<String, Box<dyn std::error::Error>> {
 
 // 测试logname输出有效用户名
 #[test]
-fn test_logname_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_logname_output() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_logname_command()?;
+    let username = output.trim();
+    
+    // 用户名应该非空且不包含非法字符
+    assert!(!username.is_empty());
+    assert!(!username.contains('\n'));
+    assert!(!username.contains('\r'));
+    assert!(!username.contains(' '));
+    
+    Ok(())
+}
 
 // 测试logname退出码
 #[test]
