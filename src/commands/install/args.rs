@@ -63,5 +63,7 @@ impl InstallArgs {
     }
 
     /// 获取目标路径（最后一个参数）
-    pub fn target(&self) -> Option<&str> { todo!() }
+    pub fn target(&self) -> Option<&str> {
+        self.args.last().map(|s| s.as_str())
+    }
 }
