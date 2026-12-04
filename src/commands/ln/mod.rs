@@ -65,7 +65,52 @@ fn determine_destination(args: &LnArgs, targets: &[PathBuf]) -> Result<(bool, Pa
 }
 
 /// 创建单个链接
-fn create_single_link(target: &Path, link_path: &Path, args: &LnArgs) -> Result<(), Box<dyn Error>> { todo!() }
+fn create_single_link(target: &Path, link_path: &Path, args: &LnArgs) -> Result<(), Box<dyn Error>> {
+    // 验证目标文件存在
+    if !target.exists() {
+        return Err(format!("target file '{}' does not exist", target.display()).into());
+    }
+
+    // 确保父目录存在
+    if let Some(parent) = link_path.parent() {
+        if !parent.as_os_str().is_empty() && !parent.exists() {
+            fs::create_dir_all(parent)?;
+            if args.verbose {
+                println!("created parent directory '{}'", parent.display());
+            }
+        }
+    }
+
+    // 检查是否需要交互确认
+    if args.interactive && link_path.exists() && !confirm_overwrite(link_path)? {
+        return Ok(());
+    }
+
+    // 处理force选项：删除已存在的链接
+    if args.force && link_path.exists() {
+        fs::remove_file(link_path)?;
+    }
+
+    // 创建备份（如果指定）
+    if (args.b || args.backup.is_some()) && link_path.exists() {
+        create_backup(link_path)?;
+    }
+
+    // 创建链接
+    if args.symbolic {
+        create_symlink(target, link_path)?;
+    } else {
+        create_hard_link(target, link_path)?;
+    }
+
+    // 输出verbose信息
+    if args.verbose {
+        let link_type = if args.symbolic { "symbolic link" } else { "hard link" };
+        println!("created {}: '{}' -> '{}'", link_type, link_path.display(), target.display());
+    }
+
+    Ok(())
+}
 
 /// 批量创建链接到目录
 fn create_links_to_directory(
