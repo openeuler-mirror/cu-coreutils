@@ -152,7 +152,15 @@ fn create_links_to_directory(
 }
 
 /// 交互式确认覆盖
-fn confirm_overwrite(path: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
+fn confirm_overwrite(path: &Path) -> Result<bool, Box<dyn Error>> {
+    print!("overwrite '{}'? [y/N] ", path.display());
+    io::stdout().flush()?;
+    
+    let mut input = String::new();
+    io::stdin().read_line(&mut input)?;
+    
+    Ok(input.trim().eq_ignore_ascii_case("y"))
+}
 
 /// 创建备份文件
 fn create_backup(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
