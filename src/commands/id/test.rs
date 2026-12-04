@@ -13,7 +13,14 @@ fn run_id_command(args: &[&str]) -> Result<String, Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn test_id_default() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_id_default() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_id_command(&[])?;
+    // 检查输出包含 "uid=" "gid=" "groups="
+    assert!(output.contains("uid="));
+    assert!(output.contains("gid="));
+    assert!(output.contains("groups="));
+    Ok(())
+}
 
 #[test]
 fn test_id_user_flag() -> Result<(), Box<dyn std::error::Error>> { todo!() }
