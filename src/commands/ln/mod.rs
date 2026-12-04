@@ -117,7 +117,39 @@ fn create_links_to_directory(
     targets: &[PathBuf],
     directory: &Path,
     args: &LnArgs
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    // 确保目标目录存在（如果不存在，前面已经创建了）
+    if !directory.exists() {
+        return Err(format!("target directory '{}' does not exist", directory.display()).into());
+    }
+    if !directory.is_dir() {
+        return Err(format!("'{}' is not a directory", directory.display()).into());
+    }
+
+    // 按顺序处理每个目标文件
+    for target in targets {
+        // 解析目标文件的完整路径
+        let target_absolute = if target.is_absolute() {
+            target.clone()
+        } else {
+            std::env::current_dir()?.join(target)
+        };
+
+        if !target_absolute.exists() {
+            return Err(format!("target file '{}' does not exist", target.display()).into());
+        }
+
+        // 获取目标文件名（用于创建链接）
+        let target_name = target_absolute.file_name()
+            .ok_or_else(|| format!("invalid target: {}", target.display()))?;
+        
+        let link_path = directory.join(target_name);
+        
+        create_single_link(&target_absolute, &link_path, args)?;
+    }
+
+    Ok(())
+}
 
 /// 交互式确认覆盖
 fn confirm_overwrite(path: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
