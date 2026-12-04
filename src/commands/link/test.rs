@@ -36,7 +36,21 @@ fn test_link_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试目标文件不存在的情况
 #[test]
-fn test_link_nonexistent_target() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_link_nonexistent_target() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let nonexistent_file = temp_dir.path().join("nonexistent.txt");
+    let link_file = temp_dir.path().join("link.txt");
+    
+    let status = run_link_command(&[
+        nonexistent_file.to_str().unwrap(),
+        link_file.to_str().unwrap()
+    ])?;
+    
+    assert!(!status.success());
+    assert!(!link_file.exists());
+    
+    Ok(())
+}
 
 // 测试父目录不存在的情况
 #[test]
