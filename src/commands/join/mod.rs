@@ -131,7 +131,14 @@ impl Command for JoinCommand {
 }
 
 /// 按分隔符分割字段
-fn split_fields(line: &str, separator: char) -> Vec<String> { todo!() }
+fn split_fields(line: &str, separator: char) -> Vec<String> {
+    if separator == ' ' {
+        // 对于空格分隔符，处理连续空格
+        line.split_whitespace().map(|s| s.to_string()).collect()
+    } else {
+        line.split(separator).map(|s| s.to_string()).collect()
+    }
+}
 
 /// 根据格式字符串格式化输出
 fn format_output(format: &str, fields1: &[String], fields2: &[String], separator: char, empty: bool) -> String { todo!() }
