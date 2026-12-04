@@ -175,7 +175,38 @@ fn create_directories(
     owner: &Option<String>,
     group: &Option<String>,
     verbose: bool,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    if !path.exists() {
+        fs::create_dir_all(path)?;
+        if verbose {
+            println!("created directory '{}'", path.display());
+        }
+    }
+    
+    // Set permissions if specified
+    if let Some(mode) = mode {
+        set_permissions(path, mode)?;
+        if verbose {
+            println!("set permissions of '{}' to {}", path.display(), mode);
+        }
+    }
+    
+    // Set ownership if specified
+    if let Some(owner) = owner {
+        let (user, group_spec) = parse_owner_spec(owner)?;
+        change_owner(path, user.as_deref(), group_spec.as_deref())?;
+        if verbose {
+            println!("set ownership of '{}' to {}", path.display(), owner);
+        }
+    } else if let Some(group) = group {
+        change_owner(path, None, Some(group))?;
+        if verbose {
+            println!("set group of '{}' to {}", path.display(), group);
+        }
+    }
+    
+    Ok(())
+}
 
 fn create_single_directory(
     path: &Path,
