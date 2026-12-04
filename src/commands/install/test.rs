@@ -36,4 +36,18 @@ fn test_install_basic() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试目录创建模式
 #[test]
-fn test_install_directory() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_install_directory() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let new_dir = temp_dir.path().join("new_directory");
+    
+    let status = run_install_command(&[
+        "-d",
+        new_dir.to_str().unwrap()
+    ])?;
+    
+    assert!(status.success());
+    assert!(new_dir.exists());
+    assert!(new_dir.is_dir());
+    
+    Ok(())
+}
