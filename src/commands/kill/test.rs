@@ -23,4 +23,11 @@ fn test_kill_nonexistent_process() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试指定信号
 #[test]
-fn test_kill_with_signal() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_kill_with_signal() -> Result<(), Box<dyn std::error::Error>> {
+    let status = run_kill_command(&["-s", "TERM", "999999"])?;
+    
+    // 应该失败（进程不存在），但测试命令语法正确
+    assert!(!status.success());
+    
+    Ok(())
+}
