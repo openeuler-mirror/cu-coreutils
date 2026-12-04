@@ -196,7 +196,13 @@ fn format_output(format: &str, fields1: &[String], fields2: &[String], separator
 }
 
 /// 连接字段为字符串
-fn join_fields(fields: &[String], separator: char) -> String { todo!() }
+fn join_fields(fields: &[String], separator: char) -> String {
+    if separator == ' ' {
+        fields.join(" ")
+    } else {
+        fields.join(&separator.to_string())
+    }
+}
 
 #[cfg(test)]
 mod test;
