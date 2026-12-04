@@ -58,4 +58,25 @@ fn test_ln_symbolic_link() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试批量创建链接到目录
 #[test]
-fn test_ln_multiple_to_directory() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_ln_multiple_to_directory() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let target_dir = temp_dir.path().join("links");
+    let source1 = temp_dir.path().join("file1.txt");
+    let source2 = temp_dir.path().join("file2.txt");
+    
+    fs::write(&source1, "file1 content")?;
+    fs::write(&source2, "file2 content")?;
+    fs::create_dir(&target_dir)?;
+    
+    let status = run_ln_command(&[
+        source1.to_str().unwrap(),
+        source2.to_str().unwrap(),
+        target_dir.to_str().unwrap()
+    ])?;
+    
+    assert!(status.success());
+    assert!(target_dir.join("file1.txt").exists());
+    assert!(target_dir.join("file2.txt").exists());
+    
+    Ok(())
+}
