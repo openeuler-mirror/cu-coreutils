@@ -295,7 +295,14 @@ fn files_identical(file1: &Path, file2: &Path) -> Result<bool, Box<dyn Error>> {
     Ok(true)
 }
 
-fn parse_owner_spec(spec: &str) -> Result<(Option<String>, Option<String>), Box<dyn Error>> { todo!() }
+fn parse_owner_spec(spec: &str) -> Result<(Option<String>, Option<String>), Box<dyn Error>> {
+    let parts: Vec<&str> = spec.split(':').collect();
+    match parts.len() {
+        1 => Ok((Some(parts[0].to_string()), None)),
+        2 => Ok((Some(parts[0].to_string()), Some(parts[1].to_string()))),
+        _ => Err("invalid owner specification format".into()),
+    }
+}
 
 #[cfg(test)]
 mod test;
