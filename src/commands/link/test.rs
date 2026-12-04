@@ -14,7 +14,25 @@ fn run_link_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dyn s
 
 // 测试创建硬链接
 #[test]
-fn test_link_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_link_basic() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let source_file = temp_dir.path().join("source.txt");
+    let link_file = temp_dir.path().join("link.txt");
+    
+    // 创建源文件
+    fs::write(&source_file, "test content")?;
+    
+    let status = run_link_command(&[
+        source_file.to_str().unwrap(),
+        link_file.to_str().unwrap()
+    ])?;
+    
+    assert!(status.success());
+    assert!(link_file.exists());
+    assert_eq!(fs::read_to_string(link_file)?, "test content");
+    
+    Ok(())
+}
 
 // 测试目标文件不存在的情况
 #[test]
