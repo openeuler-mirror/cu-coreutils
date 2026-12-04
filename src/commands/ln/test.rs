@@ -36,7 +36,25 @@ fn test_ln_hard_link() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试创建符号链接
 #[test]
-fn test_ln_symbolic_link() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_ln_symbolic_link() -> Result<(), Box<dyn std::error::Error>> {
+    let temp_dir = TempDir::new()?;
+    let source_file = temp_dir.path().join("source.txt");
+    let link_file = temp_dir.path().join("link.txt");
+    
+    fs::write(&source_file, "test content")?;
+    
+    let status = run_ln_command(&[
+        "-s",
+        source_file.to_str().unwrap(),
+        link_file.to_str().unwrap()
+    ])?;
+    
+    assert!(status.success());
+    assert!(link_file.exists());
+    assert!(fs::symlink_metadata(link_file)?.file_type().is_symlink());
+    
+    Ok(())
+}
 
 // 测试批量创建链接到目录
 #[test]
