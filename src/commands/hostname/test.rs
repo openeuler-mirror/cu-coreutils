@@ -21,4 +21,8 @@ fn test_hostname_default() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn test_hostname_short() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_hostname_short() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_hostname_command(&["-s"])?;
+    assert!(!output.is_empty());
+    Ok(())
+}
