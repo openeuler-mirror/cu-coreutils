@@ -12,7 +12,14 @@ fn run_kill_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dyn s
 
 // 测试向不存在的进程发送信号（应该失败）
 #[test]
-fn test_kill_nonexistent_process() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_kill_nonexistent_process() -> Result<(), Box<dyn std::error::Error>> {
+    let status = run_kill_command(&["999999"])?;
+    
+    // 向不存在的进程发送信号应该失败
+    assert!(!status.success());
+    
+    Ok(())
+}
 
 // 测试指定信号
 #[test]
