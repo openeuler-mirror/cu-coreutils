@@ -2,7 +2,17 @@
 use std::process::Command;
 
 // 辅助函数：运行 logname 命令并捕获输出
-fn run_logname_command() -> Result<String, Box<dyn std::error::Error>> { todo!() }
+fn run_logname_command() -> Result<String, Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("logname")
+        .output()?;
+    
+    if !output.status.success() {
+        return Err(format!("Command failed: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    
+    Ok(String::from_utf8(output.stdout)?)
+}
 
 // 测试logname输出有效用户名
 #[test]
