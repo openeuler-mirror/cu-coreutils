@@ -267,7 +267,33 @@ fn copy_file(source: &Path, target: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn files_identical(file1: &Path, file2: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
+fn files_identical(file1: &Path, file2: &Path) -> Result<bool, Box<dyn Error>> {
+    if fs::metadata(file1)?.len() != fs::metadata(file2)?.len() {
+        return Ok(false);
+    }
+    
+    let mut f1 = File::open(file1)?;
+    let mut f2 = File::open(file2)?;
+    let mut buf1 = [0; 8192];
+    let mut buf2 = [0; 8192];
+    
+    loop {
+        let n1 = f1.read(&mut buf1)?;
+        let n2 = f2.read(&mut buf2)?;
+        
+        if n1 != n2 {
+            return Ok(false);
+        }
+        if n1 == 0 {
+            break;
+        }
+        if buf1[..n1] != buf2[..n2] {
+            return Ok(false);
+        }
+    }
+    
+    Ok(true)
+}
 
 fn parse_owner_spec(spec: &str) -> Result<(Option<String>, Option<String>), Box<dyn Error>> { todo!() }
 
