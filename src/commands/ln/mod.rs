@@ -32,7 +32,37 @@ impl Command for LnCommand {
 }
 
 /// 确定目标类型（目录还是单个链接文件）
-fn determine_destination(args: &LnArgs, targets: &[PathBuf]) -> Result<(bool, PathBuf), Box<dyn Error>> { todo!() }
+fn determine_destination(args: &LnArgs, targets: &[PathBuf]) -> Result<(bool, PathBuf), Box<dyn Error>> {
+    // 优先使用 --target-directory
+    if let Some(dir) = &args.target_directory {
+        let dir_path = PathBuf::from(dir);
+        if !dir_path.exists() {
+            fs::create_dir_all(&dir_path)?;
+        }
+        return Ok((true, dir_path));
+    }
+
+    // 如果有多个源文件，目标必须是目录
+    if targets.len() > 1 {
+        if let Some(dest) = &args.link_name_or_directory {
+            let dest_path = PathBuf::from(dest);
+            if !dest_path.exists() {
+                fs::create_dir_all(&dest_path)?;
+            }
+            return Ok((true, dest_path));
+        } else {
+            return Err("missing destination directory".into());
+        }
+    }
+
+    // 单个源文件，目标是链接名
+    if let Some(dest) = &args.link_name_or_directory {
+        let dest_path = PathBuf::from(dest);
+        return Ok((false, dest_path));
+    }
+
+    Err("missing link name".into())
+}
 
 /// 创建单个链接
 fn create_single_link(target: &Path, link_path: &Path, args: &LnArgs) -> Result<(), Box<dyn Error>> { todo!() }
