@@ -54,7 +54,13 @@ pub struct InstallArgs {
 
 impl InstallArgs {
     /// 获取源文件列表（除最后一个参数外的所有参数）
-    pub fn sources(&self) -> &[String] { todo!() }
+    pub fn sources(&self) -> &[String] {
+        if self.args.is_empty() {
+            &[]
+        } else {
+            &self.args[..self.args.len() - 1]
+        }
+    }
 
     /// 获取目标路径（最后一个参数）
     pub fn target(&self) -> Option<&str> { todo!() }
