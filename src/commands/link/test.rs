@@ -1,0 +1,19 @@
+// src/commands/link/test.rs
+use std::process::Command;
+use tempfile::TempDir;
+use std::fs::{self};
+
+// 辅助函数：运行 link 命令并检查退出码
+fn run_link_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> { todo!() }
+
+// 测试创建硬链接
+#[test]
+fn test_link_basic() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试目标文件不存在的情况
+#[test]
+fn test_link_nonexistent_target() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试父目录不存在的情况
+#[test]
+fn test_link_parent_not_exists() -> Result<(), Box<dyn std::error::Error>> { todo!() }
