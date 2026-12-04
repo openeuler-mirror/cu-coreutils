@@ -141,7 +141,59 @@ fn split_fields(line: &str, separator: char) -> Vec<String> {
 }
 
 /// 根据格式字符串格式化输出
-fn format_output(format: &str, fields1: &[String], fields2: &[String], separator: char, empty: bool) -> String { todo!() }
+fn format_output(format: &str, fields1: &[String], fields2: &[String], separator: char, empty: bool) -> String {
+    let mut result = String::new();
+    let mut in_field = false;
+    let mut current_field = String::new();
+    
+    for c in format.chars() {
+        if c == '%' {
+            if in_field {
+                // 处理字段引用
+                if let Ok(field_num) = current_field.parse::<usize>() {
+                    let value = if field_num == 0 {
+                        // %0 表示整个行（第一个文件）
+                        join_fields(fields1, separator)
+                    } else if field_num <= fields1.len() {
+                        fields1[field_num - 1].clone()
+                    } else if empty {
+                        String::new()
+                    } else {
+                        continue; // 跳过缺失的字段
+                    };
+                    result.push_str(&value);
+                }
+                current_field.clear();
+                in_field = false;
+            } else {
+                in_field = true;
+            }
+        } else if in_field {
+            current_field.push(c);
+        } else {
+            result.push(c);
+        }
+    }
+    
+    // 处理格式字符串末尾的未闭合字段
+    if in_field && !current_field.is_empty() {
+        if let Ok(field_num) = current_field.parse::<usize>() {
+            let value = if field_num == 0 {
+                // %0 表示整个行（第二个文件）
+                join_fields(fields2, separator)
+            } else if field_num <= fields2.len() {
+                fields2[field_num - 1].clone()
+            } else if empty {
+                String::new()
+            } else {
+                return result; // 跳过缺失的字段
+            };
+            result.push_str(&value);
+        }
+    }
+    
+    result
+}
 
 /// 连接字段为字符串
 fn join_fields(fields: &[String], separator: char) -> String { todo!() }
