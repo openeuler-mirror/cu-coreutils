@@ -134,7 +134,37 @@ fn show_yp() -> Result<(), Box<dyn Error>> {
 }
 
 /// 设置主机名
-fn set_hostname(name: &str) -> Result<(), Box<dyn Error>> { todo!() }
+fn set_hostname(name: &str) -> Result<(), Box<dyn Error>> {
+    #[cfg(target_os = "linux")]
+    {
+        use std::fs;
+        
+        // 验证主机名格式
+        if name.is_empty() || name.len() > 64 {
+            return Err("hostname: name too long".into());
+        }
+        
+        if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.') {
+            return Err("hostname: invalid characters".into());
+        }
+        
+        // 设置临时主机名
+        fs::write("/proc/sys/kernel/hostname", name)?;
+        
+        // 持久化到/etc/hostname
+        if fs::metadata("/etc/hostname").is_ok() {
+            fs::write("/etc/hostname", name)?;
+        }
+        
+        sysinfo::clear_cache();
+        Ok(())
+    }
+    
+    #[cfg(not(target_os = "linux"))]
+    {
+        Err("setting hostname is only supported on Linux".into())
+    }
+}
 
 #[cfg(test)]
 mod test;
