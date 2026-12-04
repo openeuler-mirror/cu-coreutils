@@ -163,7 +163,16 @@ fn confirm_overwrite(path: &Path) -> Result<bool, Box<dyn Error>> {
 }
 
 /// 创建备份文件
-fn create_backup(path: &Path) -> Result<(), Box<dyn Error>> { todo!() }
+fn create_backup(path: &Path) -> Result<(), Box<dyn Error>> {
+    let backup_path = path.with_extension("~");
+    if path.exists() {
+        fs::rename(path, &backup_path)?;
+        if std::env::var("VERBOSE").is_ok() {
+            println!("backed up '{}' to '{}'", path.display(), backup_path.display());
+        }
+    }
+    Ok(())
+}
 
 
 
