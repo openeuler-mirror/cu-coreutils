@@ -95,7 +95,10 @@ fn show_ip_address() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示别名 (简化实现)
-fn show_alias() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_alias() -> Result<(), Box<dyn Error>> {
+    println!("{}", sysinfo::full_hostname()?);
+    Ok(())
+}
 
 /// 显示所有信息
 fn show_all() -> Result<(), Box<dyn Error>> { todo!() }
