@@ -31,7 +31,15 @@ fn test_logname_output() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试logname退出码
 #[test]
-fn test_logname_exit_code() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_logname_exit_code() -> Result<(), Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("logname")
+        .output()?;
+    
+    assert!(output.status.success());
+    
+    Ok(())
+}
 
 // 测试logname输出格式
 #[test]
