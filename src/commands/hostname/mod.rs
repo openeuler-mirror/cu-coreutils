@@ -128,7 +128,10 @@ fn show_all() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示YP/NIS域名 (简化实现)
-fn show_yp() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_yp() -> Result<(), Box<dyn Error>> {
+    println!("{}", sysinfo::short_hostname()?);
+    Ok(())
+}
 
 /// 设置主机名
 fn set_hostname(name: &str) -> Result<(), Box<dyn Error>> { todo!() }
