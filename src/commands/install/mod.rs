@@ -84,7 +84,90 @@ fn install_file(
     source: &Path,
     target: &Path,
     args: &InstallArgs,
-) -> Result<(), Box<dyn Error>> { todo!() }
+) -> Result<(), Box<dyn Error>> {
+    if args.verbose {
+        println!("installing '{}' to '{}'", source.display(), target.display());
+    }
+    
+    // Create parent directories if needed
+    if let Some(parent) = target.parent() {
+        if !parent.exists() {
+            create_single_directory(parent, args.mode.as_deref(), &None, &None, false)?;
+        }
+    }
+    
+    // Check if target exists and handle backup/compare
+    if target.exists() {
+        if args.compare && files_identical(source, target)? {
+            if args.verbose {
+                println!("'{}' unchanged, skipping", target.display());
+            }
+            return Ok(());
+        }
+        
+        if args.backup {
+            let backup_name = if let Some(_ext) = target.extension() {
+                format!("{}.{}", target.file_stem().unwrap().to_string_lossy(), args.backup_suffix)
+            } else {
+                format!("{}{}", target.file_name().unwrap().to_string_lossy(), args.backup_suffix)
+            };
+            
+            let backup_path = target.with_file_name(backup_name);
+            fs::rename(target, &backup_path)?;
+            if args.verbose {
+                println!("backed up '{}' to '{}'", target.display(), backup_path.display());
+            }
+        }
+    }
+    
+    // Copy the file
+    copy_file(source, target)?;
+    if args.verbose {
+        println!("copied '{}' to '{}'", source.display(), target.display());
+    }
+    
+    // Set permissions
+    if let Some(mode) = &args.mode {
+        set_permissions(target, mode)?;
+        if args.verbose {
+            println!("set permissions of '{}' to {}", target.display(), mode);
+        }
+    } else if is_executable(source) {
+        // Make executable if source was executable
+        let mut perms = fs::metadata(target)?.permissions();
+        perms.set_mode(perms.mode() | 0o111); // Add execute bits
+        fs::set_permissions(target, perms)?;
+        if args.verbose {
+            println!("set executable permissions on '{}'", target.display());
+        }
+    }
+    
+    // Set ownership
+    if let Some(owner) = &args.owner {
+        let (user, group) = parse_owner_spec(owner)?;
+        change_owner(target, user.as_deref(), group.as_deref())?;
+        if args.verbose {
+            println!("set ownership of '{}' to {}", target.display(), owner);
+        }
+    } else if let Some(group) = &args.group {
+        change_owner(target, None, Some(group))?;
+        if args.verbose {
+            println!("set group of '{}' to {}", target.display(), group);
+        }
+    }
+    
+    // Preserve timestamps if requested
+    if args.preserve_timestamps {
+        let metadata = fs::metadata(source)?;
+        let modified = metadata.modified()?;
+        filetime::set_file_mtime(target, filetime::FileTime::from_system_time(modified))?;
+        if args.verbose {
+            println!("preserved timestamps on '{}'", target.display());
+        }
+    }
+    
+    Ok(())
+}
 
 fn create_directories(
     path: &Path,
