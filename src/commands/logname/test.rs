@@ -1,0 +1,17 @@
+// src/commands/logname/test.rs
+use std::process::Command;
+
+// 辅助函数：运行 logname 命令并捕获输出
+fn run_logname_command() -> Result<String, Box<dyn std::error::Error>> { todo!() }
+
+// 测试logname输出有效用户名
+#[test]
+fn test_logname_output() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试logname退出码
+#[test]
+fn test_logname_exit_code() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+
+// 测试logname输出格式
+#[test]
+fn test_logname_output_format() -> Result<(), Box<dyn std::error::Error>> { todo!() }
