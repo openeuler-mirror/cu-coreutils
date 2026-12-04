@@ -101,7 +101,31 @@ fn show_alias() -> Result<(), Box<dyn Error>> {
 }
 
 /// 显示所有信息
-fn show_all() -> Result<(), Box<dyn Error>> { todo!() }
+fn show_all() -> Result<(), Box<dyn Error>> {
+    let hostname = sysinfo::full_hostname()?;
+    let short = sysinfo::short_hostname()?;
+    let domain = sysinfo::domain_name()?;
+    let ips = sysinfo::ip_addresses()?;
+
+    println!("Hostname:");
+    println!("  FQDN: {}", hostname);
+    println!("  Short: {}", short);
+    if let Some(domain) = domain {
+        println!("  Domain: {}", domain);
+    }
+    
+    println!("\nNetwork:");
+    if ips.is_empty() {
+        println!("  No IP addresses found");
+    } else {
+        println!("  IP addresses: {}", ips.iter()
+            .map(|ip| ip.to_string())
+            .collect::<Vec<_>>()
+            .join(", "));
+    }
+    
+    Ok(())
+}
 
 /// 显示YP/NIS域名 (简化实现)
 fn show_yp() -> Result<(), Box<dyn Error>> { todo!() }
