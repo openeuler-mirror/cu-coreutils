@@ -247,7 +247,25 @@ fn create_single_directory(
     Ok(())
 }
 
-fn copy_file(source: &Path, target: &Path) -> Result<(), Box<dyn Error>> { todo!() }
+fn copy_file(source: &Path, target: &Path) -> Result<(), Box<dyn Error>> {
+    let mut source_file = File::open(source)?;
+    let mut target_file = File::create(target)?;
+    
+    let mut buffer = [0; 8192];
+    loop {
+        let bytes_read = source_file.read(&mut buffer)?;
+        if bytes_read == 0 {
+            break;
+        }
+        target_file.write_all(&buffer[..bytes_read])?;
+    }
+    
+    // Copy permissions from source
+    let metadata = fs::metadata(source)?;
+    fs::set_permissions(target, metadata.permissions())?;
+    
+    Ok(())
+}
 
 fn files_identical(file1: &Path, file2: &Path) -> Result<bool, Box<dyn Error>> { todo!() }
 
