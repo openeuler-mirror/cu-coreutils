@@ -4,7 +4,14 @@ use tempfile::TempDir;
 use std::fs::{self};
 
 // 辅助函数：运行 ln 命令并检查退出码
-fn run_ln_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> { todo!() }
+fn run_ln_command(args: &[&str]) -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
+    let output = Command::new("target/debug/cu-coreutils")
+        .arg("ln")
+    // let output = Command::new("ln")
+        .args(args)
+        .output()?;
+    Ok(output.status)
+}
 
 // 测试创建硬链接
 #[test]
