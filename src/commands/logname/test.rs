@@ -43,4 +43,13 @@ fn test_logname_exit_code() -> Result<(), Box<dyn std::error::Error>> {
 
 // 测试logname输出格式
 #[test]
-fn test_logname_output_format() -> Result<(), Box<dyn std::error::Error>> { todo!() }
+fn test_logname_output_format() -> Result<(), Box<dyn std::error::Error>> {
+    let output = run_logname_command()?;
+    
+    // 输出应该只有一行，包含用户名
+    let lines: Vec<&str> = output.lines().collect();
+    assert_eq!(lines.len(), 1);
+    assert!(!lines[0].is_empty());
+    
+    Ok(())
+}
