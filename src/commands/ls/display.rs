@@ -32,7 +32,25 @@ fn get_terminal_columns() -> Result<usize, Box<dyn std::error::Error>> {
 }
 
 /// 计算字符串的显示宽度（不考虑颜色代码）
-fn string_display_width(s: &str) -> usize { todo!() }
+fn string_display_width(s: &str) -> usize {
+    // 移除ANSI颜色代码后计算长度
+    let mut width = 0;
+    let mut in_escape = false;
+    
+    for c in s.chars() {
+        if c == '\x1b' {
+            in_escape = true;
+        } else if in_escape {
+            if c == 'm' {
+                in_escape = false;
+            }
+        } else {
+            width += 1;
+        }
+    }
+    
+    width
+}
 
 /// 多列格式化显示文件列表
 pub fn display_entries_in_columns(
