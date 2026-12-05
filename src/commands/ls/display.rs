@@ -18,7 +18,18 @@ pub struct ColumnWidths {
 }
 
 /// 获取终端列数
-fn get_terminal_columns() -> Result<usize, Box<dyn std::error::Error>> { todo!() }
+fn get_terminal_columns() -> Result<usize, Box<dyn std::error::Error>> {
+    unsafe {
+        let mut winsize: libc::winsize = std::mem::zeroed();
+        let rc = libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut winsize);
+        if rc == 0 && winsize.ws_col > 0 {
+            Ok(winsize.ws_col as usize)
+        } else {
+            // 如果无法获取终端宽度，返回默认值
+            Ok(80)
+        }
+    }
+}
 
 /// 计算字符串的显示宽度（不考虑颜色代码）
 fn string_display_width(s: &str) -> usize { todo!() }
