@@ -15,7 +15,14 @@ pub enum ColorMode {
 impl FromStr for ColorMode {
     type Err = String;
     
-    fn from_str(s: &str) -> Result<Self, Self::Err> { todo!() }
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.to_lowercase().as_str() {
+            "auto" => Ok(ColorMode::Auto),
+            "always" => Ok(ColorMode::Always),
+            "never" => Ok(ColorMode::Never),
+            _ => Err(format!("Invalid color mode: {}. Must be one of: auto, always, never", s)),
+        }
+    }
 }
 
 #[derive(Parser, Debug)]
